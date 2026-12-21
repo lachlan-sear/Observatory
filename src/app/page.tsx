@@ -145,10 +145,10 @@ export default async function Page() {
             {data.candidates.length > 0 ? (
               <div className="radar">
                 <h3>On the radar</h3>
-                <p className="fine">Scout&apos;s shortlist from the latest run. Candidates are reviewed by a person before they join the map.</p>
+                <p className="fine">The scout&apos;s shortlist from the latest run. A find that scores 7.5 or more joins the map on its own; these wait for a person.</p>
                 <ul>
                   {data.candidates.slice(0, 8).map((c) => (
-                    <li key={c.name}><strong>{c.name}</strong> {c.oneLiner} <span className="muted">Scored {c.score}</span></li>
+                    <li key={c.name}><strong>{c.name}</strong> {c.oneLiner.startsWith(`${c.name} is `) ? c.oneLiner.slice(c.name.length + 4).replace(/^an? /, (m) => m.charAt(0).toUpperCase() + m.slice(1)) : c.oneLiner} <span className="muted">Scored {c.score} of 10</span></li>
                   ))}
                 </ul>
               </div>
