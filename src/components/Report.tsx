@@ -192,7 +192,7 @@ export function ThisEdition({ data }: { data: ObservatoryData }) {
       </p>
       {now.report && (
         <p className="report-link">
-          <a className="primary" href={now.report.href}>The {monthLong(now.key)} edition (PDF)</a>
+          <a href={now.report.href}>The {monthLong(now.key)} edition (PDF)</a>
         </p>
       )}
       {e.note && <p className="fine">{e.note}</p>}

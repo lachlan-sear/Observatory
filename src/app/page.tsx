@@ -3,8 +3,9 @@ import CompanyTable from "@/components/CompanyTable";
 import { Editions, Exits, Method, MoneyStrip, Orbits, ThisEdition, Where } from "@/components/Report";
 import { getObservatory } from "@/lib/data";
 import { sectorStyles } from "@/lib/format";
-import { longDate, nextMonday, usd } from "@/lib/format";
+import { longDate, monthLong, nextMonday, usd } from "@/lib/format";
 import ThemeSwitch from "@/components/ThemeSwitch";
+import reports from "@/data/reports.json";
 
 export const revalidate = 3600;
 
@@ -30,6 +31,7 @@ export default async function Page() {
   const topShare = capital ? Math.round(((topTwo[0]?.raisedUsdM || 0) + (topTwo[1]?.raisedUsdM || 0)) / capital * 100) : 0;
   const firstSentence = thesis.coreBelief.split(/(?<=\.)\s/)[0];
   const rest = thesis.coreBelief.slice(firstSentence.length).trim();
+  const latestReport = [...(reports as { month: string; href: string }[])].sort((a, b) => b.month.localeCompare(a.month))[0];
 
   return (
     <>
@@ -44,6 +46,7 @@ export default async function Page() {
             <a href="#capital">Capital</a>
             <a href="#companies">Companies</a>
             <a href="#method">Method</a>
+            {latestReport && <a href={latestReport.href}>{monthLong(latestReport.month).split(" ")[0]} edition (PDF)</a>}
           </nav>
           <ThemeSwitch />
         </div>
