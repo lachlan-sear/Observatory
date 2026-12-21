@@ -1,5 +1,6 @@
 import type { Company, ObservatoryData, Sector } from "@/lib/types";
-import { domain, longDate, month, nextMonday, raisedLabel, sectorVar, shortDate, usd } from "@/lib/format";
+import reports from "@/data/reports.json";
+import { domain, longDate, month, monthLong, nextMonday, raisedLabel, sectorVar, shortDate, usd } from "@/lib/format";
 
 /* ---------- Money: one row per orbit, each company a dot on a log scale ---------- */
 
@@ -133,31 +134,78 @@ export function Where({ companies: all, sectors }: { companies: Company[]; secto
 
 /* ---------- This edition ---------- */
 
+type Report = { month: string; href: string; pages?: number };
+const REPORTS = reports as Report[];
+const NUM = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
+const count = (n: number, one: string, many: string) => `${NUM[n] ?? n} ${n === 1 ? one : many}`;
+
+/** The weekly checks rolled up by calendar month, newest first. */
+function months(data: ObservatoryData) {
+  const history = data.history ?? data.changes.map((c) => ({ ...c, edition: data.edition?.date ?? "" }));
+  const keys = [...new Set(data.editions.map((e) => e.date.slice(0, 7)))].sort().reverse();
+  return keys.map((key) => {
+    const eds = data.editions.filter((e) => e.date.startsWith(key));
+    return {
+      key,
+      checks: eds.length,
+      seed: eds.some((e) => e.kind === "seed"),
+      changes: history.filter((c) => c.edition.startsWith(key)),
+      report: REPORTS.find((r) => r.month === key),
+    };
+  });
+}
+
+function ChangeList({ changes }: { changes: ObservatoryData["changes"] }) {
+  return (
+    <ol className="changes">
+      {changes.map((c) => (
+        <li key={c.company + c.kind + c.headline}>
+          <span className={`kind kind-${c.kind}`}>{c.kind === "exit" ? "Exit" : c.kind === "round" ? "Round" : c.kind === "shutdown" ? "Shut down" : "Note"}</span>
+          <span className="ch-head">{c.headline}</span>
+          <span className="ch-meta">
+            <span className="dot" style={{ background: c.kind === "exit" ? "var(--brass)" : sectorVar(c.sector) }} aria-hidden />
+            {month(c.date)}
+            {c.source && <> <a href={c.source} target="_blank" rel="noreferrer">{domain(c.source)}</a></>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function ThisEdition({ data }: { data: ObservatoryData }) {
   const e = data.edition;
   if (!e) return <p>The first weekly run hasn&apos;t published yet.</p>;
+  const all = months(data);
+  const now = all[0];
+  const name = monthLong(now.key).split(" ")[0];
+  const held = data.heldForReview;
+  const lead = now.changes.length
+    ? `${name} so far: ${count(now.changes.length, "change", "changes").toLowerCase()} across ${count(now.checks, "weekly check", "weekly checks").toLowerCase()} of ${e.checked} companies.`
+    : `A quiet ${name}: ${count(now.checks, "weekly check", "weekly checks").toLowerCase()} of ${e.checked} companies and nothing to record.`;
+  const shown = all.filter((m) => m.changes.length > 0).slice(0, 3);
   return (
     <div className="edition">
-      {e.note && <p className="lede-sm">{e.note}</p>}
-      <ol className="changes">
-        {data.changes.map((c) => (
-          <li key={c.company + c.kind}>
-            <span className={`kind kind-${c.kind}`}>{c.kind === "exit" ? "Exit" : c.kind === "round" ? "Round" : c.kind === "shutdown" ? "Shut down" : "Note"}</span>
-            <span className="ch-head">{c.headline}</span>
-            <span className="ch-meta">
-              <span className="dot" style={{ background: c.kind === "exit" ? "var(--brass)" : sectorVar(c.sector) }} aria-hidden />
-              {month(c.date)}
-              {c.source && <> <a href={c.source} target="_blank" rel="noreferrer">{domain(c.source)}</a></>}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <p className="lede-sm">
+        {lead}
+        {held > 0 && ` ${count(held, "reported change is", "reported changes are")} held until a source confirms ${held === 1 ? "it" : "them"}.`}
+      </p>
+      {now.report && (
+        <p className="report-link">
+          <a className="primary" href={now.report.href}>The {monthLong(now.key)} edition (PDF)</a>
+        </p>
+      )}
+      {e.note && <p className="fine">{e.note}</p>}
+      {shown.map((m) => (
+        <div className="month" key={m.key}>
+          <h3 className="month-head">
+            {monthLong(m.key)} <span>{count(m.changes.length, "change", "changes").toLowerCase()}</span>
+          </h3>
+          <ChangeList changes={m.changes} />
+        </div>
+      ))}
       <p className="fine">
-        {e.kind === "seed"
-          ? `Checked by hand on ${longDate(e.date)}. Weekly checks take over once the scheduled run is switched on.`
-          : e.kind === "manual"
-            ? `All ${e.checked} companies checked on ${longDate(e.date)}, each change matched to its source.`
-            : `Week to ${longDate(e.date)}: ${e.checked} companies checked; ${e.applied} ${e.applied === 1 ? "change" : "changes"} applied, ${e.held} held for a human because their source didn't say so.`}
+        Last checked {longDate(e.date)}; next check {longDate(nextMonday(e.date))}. A change is recorded only when the page it cites says so.
       </p>
     </div>
   );
@@ -253,13 +301,22 @@ export function Method({ data }: { data: ObservatoryData }) {
 
 export function Editions({ data }: { data: ObservatoryData }) {
   return (
-    <ol className="editions" reversed>
-      {data.editions.map((e) => (
-        <li key={e.number}>
-          <span className="ed-no">Edition {e.number}</span>
-          <span className="ed-date">{longDate(e.date)}</span>
-          <span className="ed-sum">{e.kind === "seed" ? "Re-oriented to the current thesis" : e.kind === "manual" ? `${e.checked} checked, ${e.applied} changes` : `${e.checked} checked, ${e.applied} applied, ${e.held} held`}</span>
-          {e.headlines.length > 0 && <span className="ed-heads">{e.headlines.join(". ")}.</span>}
+    <ol className="editions">
+      {months(data).map((m) => (
+        <li key={m.key}>
+          <span className="ed-no">{monthLong(m.key)}</span>
+          <span className="ed-date">{count(m.checks, "weekly check", "weekly checks")}</span>
+          <span className="ed-sum">
+            {m.seed ? "Re-oriented to the current thesis; " : ""}
+            {count(m.changes.length, "change", "changes").toLowerCase()}
+            {m.report && <> · <a href={m.report.href}>Edition (PDF)</a></>}
+          </span>
+          {m.changes.length > 0 && (
+            <span className="ed-heads">
+              {m.changes.slice(0, 4).map((c) => c.headline).join(". ")}.
+              {m.changes.length > 4 && ` And ${m.changes.length - 4} more.`}
+            </span>
+          )}
         </li>
       ))}
     </ol>

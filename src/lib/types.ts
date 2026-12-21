@@ -49,6 +49,8 @@ export type ObservatoryData = {
   edition: { number: number; date: string; kind: string; checked: number; applied: number; held: number; note?: string } | null;
   changes: Change[];
   editions: EditionSummary[];
+  /** Every applied change, newest edition first. Absent in files published before Dec 2026. */
+  history?: (Change & { edition: string })[];
   companies: Company[];
   candidates: Candidate[];
   heldForReview: number;

@@ -117,6 +117,11 @@ code { font: 500 0.9em/1 ui-monospace, Menlo, monospace; background: var(--line-
 .split-head.wide p { max-width: var(--measure); }
 
 /* This edition */
+.month { margin-top: 28px; }
+.month-head { font: 400 24px/1.15 var(--serif); margin: 0 0 12px; display: flex; align-items: baseline; gap: 12px; }
+.month-head span { font: 400 13.5px/1 var(--sans); color: var(--muted); }
+.report-link { margin: 0 0 8px; }
+.edition > .fine { margin-top: 18px; }
 .changes { list-style: none; margin: 0 0 16px; padding: 0; }
 .changes li { display: grid; grid-template-columns: 84px 1fr; gap: 4px 16px; padding: 16px 0; border-top: 1px solid var(--line); }
 .changes li:last-child { border-bottom: 1px solid var(--line); }

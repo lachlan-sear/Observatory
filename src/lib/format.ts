@@ -8,6 +8,12 @@ export function month(iso?: string | null): string {
   return m ? `${MONTHS[Number(m) - 1]} ${y}` : y;
 }
 
+export function monthLong(iso?: string | null): string {
+  if (!iso) return "";
+  const [y, m] = iso.split("-").map(Number);
+  return `${MONTHS_LONG[m - 1]} ${y}`;
+}
+
 export function longDate(iso?: string | null): string {
   if (!iso) return "";
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);

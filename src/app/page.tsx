@@ -39,7 +39,7 @@ export default async function Page() {
         <div className="wrap topbar-in">
           <a className="wordmark" href="#top">The Observatory</a>
           <nav aria-label="Sections">
-            <a href="#edition">This edition</a>
+            <a href="#edition">Latest</a>
             <a href="#orbits">Orbits</a>
             <a href="#capital">Capital</a>
             <a href="#companies">Companies</a>
@@ -67,7 +67,7 @@ export default async function Page() {
               {edition && (
                 <p className="stamp">
                   <span className={live ? "live" : "snap"} aria-hidden />
-                  Edition {edition.number}, {longDate(edition.date)}.{" "}
+                  Checked {longDate(edition.date)}.{" "}
                   {edition.kind === "seed" ? "Checked by hand; weekly checks start once the scheduled run is switched on." : edition.kind === "manual" ? `Next check ${longDate(nextMonday(edition.date))}.` : `Next check ${longDate(nextMonday(edition.date))}.`}
                   {!live && " Showing the bundled snapshot; the live data couldn't be reached."}
                 </p>
@@ -82,8 +82,8 @@ export default async function Page() {
         <section id="edition" className="band">
           <div className="wrap split">
             <div className="split-head">
-              <h2>This edition</h2>
-              <p>What changed since the last check, each line linked to the page that says so.</p>
+              <h2>What&apos;s changed</h2>
+              <p>Every company is checked each Monday and the changes are gathered by month, each line linked to the page that says so.</p>
             </div>
             <ThisEdition data={data} />
           </div>
@@ -142,9 +142,7 @@ export default async function Page() {
                   ))}
                 </ul>
               </div>
-            ) : (
-              <p className="fine radar-empty">Scout&apos;s first shortlist of new candidates arrives with the first scheduled run.</p>
-            )}
+            ) : null}
           </div>
         </section>
 
