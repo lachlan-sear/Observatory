@@ -117,12 +117,22 @@ code { font: 500 0.9em/1 ui-monospace, Menlo, monospace; background: var(--line-
 .split-head.wide p { max-width: var(--measure); }
 
 /* This edition */
-.month { margin-top: 28px; }
-.month-head { font: 400 24px/1.15 var(--serif); margin: 0 0 12px; display: flex; align-items: baseline; gap: 12px; }
+.month { margin-top: 12px; border-top: 1px solid var(--line); }
+.month:last-of-type { border-bottom: 1px solid var(--line); }
+.month[open] { border-bottom: 0; }
+.month-head { font: 400 24px/1.15 var(--serif); margin: 0; padding: 14px 0; display: flex; align-items: baseline; gap: 12px; cursor: pointer; list-style: none; }
+.month-head::-webkit-details-marker { display: none; }
 .month-head span { font: 400 13.5px/1 var(--sans); color: var(--muted); }
-.report-link { margin: 0 0 8px; }
-.report-link a { display: inline-block; padding: 9px 16px; border: 1px solid var(--ink); border-radius: 999px; font: 500 14px/1.2 var(--sans); text-decoration: none; color: var(--ink); }
-.report-link a:hover { background: var(--ink); color: var(--paper); }
+.month-head::after { content: "Show"; margin-left: auto; font: 500 13px/1 var(--sans); color: var(--ink-2); }
+.month[open] > .month-head::after { content: "Hide"; }
+.month-head:hover::after { color: var(--ink); text-decoration: underline; }
+.month .changes { margin-bottom: 0; }
+.month + .month { margin-top: 0; }
+.report-link { margin: 0 0 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.report-link span { font-size: 14px; color: var(--ink-2); margin-right: 4px; }
+.report-link a { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; font: 500 14px/1.2 var(--sans); text-decoration: none; color: var(--ink); }
+.report-link a:first-of-type { border-color: var(--ink); }
+.report-link a:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .edition > .fine { margin-top: 18px; }
 .changes { list-style: none; margin: 0 0 16px; padding: 0; }
 .changes li { display: grid; grid-template-columns: 84px 1fr; gap: 4px 16px; padding: 16px 0; border-top: 1px solid var(--line); }

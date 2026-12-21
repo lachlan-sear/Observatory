@@ -55,6 +55,11 @@ hide a reader's own portfolio in either of two ways:
 
 `/api/observatory` returns the same JSON, with CORS open.
 
+## Monthly editions
+
+`/editions/2026-12.pdf` serves the engine's `data/reports/2026-12.pdf`. The page lists
+whichever months the engine reports as built, so a new edition appears without a redeploy.
+
 ## Develop
 
 ```bash

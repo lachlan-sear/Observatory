@@ -51,6 +51,8 @@ export type ObservatoryData = {
   editions: EditionSummary[];
   /** Every applied change, newest edition first. Absent in files published before Dec 2026. */
   history?: (Change & { edition: string })[];
+  /** Monthly editions the engine has built, newest first. */
+  reports?: { month: string; through?: string; pages?: number }[];
   companies: Company[];
   candidates: Candidate[];
   heldForReview: number;

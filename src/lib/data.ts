@@ -36,3 +36,21 @@ export async function getObservatory(): Promise<{ data: ObservatoryData; live: b
     return { data: snapshot as unknown as ObservatoryData, live: false };
   }
 }
+
+/** A monthly edition PDF from the engine's data/reports/, or null if it isn't there. */
+export async function getEdition(month: string): Promise<ArrayBuffer | null> {
+  const base = process.env.OBSERVATORY_DATA_URL || DEFAULT_URL;
+  if (!base.includes("observatory.json")) return null;
+  const url = base.replace("observatory.json", `reports/${month}.pdf`);
+  const token = process.env.OBSERVATORY_DATA_TOKEN;
+  const headers: Record<string, string> = {};
+  if (url.includes("api.github.com")) headers.Accept = "application/vnd.github.raw+json";
+  if (token) headers.Authorization = `Bearer ${token}`;
+  try {
+    const res = await fetch(url, { headers, next: { revalidate: REVALIDATE_SECONDS, tags: ["observatory"] } });
+    if (!res.ok) return null;
+    return await res.arrayBuffer();
+  } catch {
+    return null;
+  }
+}

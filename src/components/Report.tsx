@@ -1,5 +1,4 @@
 import type { Company, ObservatoryData, Sector } from "@/lib/types";
-import reports from "@/data/reports.json";
 import { domain, longDate, month, monthLong, nextMonday, raisedLabel, sectorVar, shortDate, usd } from "@/lib/format";
 
 /* ---------- Money: one row per orbit, each company a dot on a log scale ---------- */
@@ -134,8 +133,7 @@ export function Where({ companies: all, sectors }: { companies: Company[]; secto
 
 /* ---------- This edition ---------- */
 
-type Report = { month: string; href: string; pages?: number };
-const REPORTS = reports as Report[];
+export const editionHref = (month: string) => `/editions/${month}.pdf`;
 const NUM = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
 const count = (n: number, one: string, many: string) => `${NUM[n] ?? n} ${n === 1 ? one : many}`;
 
@@ -150,7 +148,7 @@ function months(data: ObservatoryData) {
       checks: eds.length,
       seed: eds.some((e) => e.kind === "seed"),
       changes: history.filter((c) => c.edition.startsWith(key)),
-      report: REPORTS.find((r) => r.month === key),
+      report: (data.reports ?? []).some((r) => r.month === key) ? editionHref(key) : null,
     };
   });
 }
@@ -184,25 +182,29 @@ export function ThisEdition({ data }: { data: ObservatoryData }) {
     ? `${name} so far: ${count(now.changes.length, "change", "changes").toLowerCase()} across ${count(now.checks, "weekly check", "weekly checks").toLowerCase()} of ${e.checked} companies.`
     : `A quiet ${name}: ${count(now.checks, "weekly check", "weekly checks").toLowerCase()} of ${e.checked} companies and nothing to record.`;
   const shown = all.filter((m) => m.changes.length > 0).slice(0, 3);
+  const pdfs = all.filter((m) => m.report);
   return (
     <div className="edition">
       <p className="lede-sm">
         {lead}
         {held > 0 && ` ${count(held, "reported change is", "reported changes are")} held until a source confirms ${held === 1 ? "it" : "them"}.`}
       </p>
-      {now.report && (
+      {pdfs.length > 0 && (
         <p className="report-link">
-          <a href={now.report.href}>The {monthLong(now.key)} edition (PDF)</a>
+          <span>Monthly edition (PDF)</span>
+          {pdfs.slice(0, 6).map((m) => (
+            <a key={m.key} href={m.report!}>{monthLong(m.key)}</a>
+          ))}
         </p>
       )}
       {e.note && <p className="fine">{e.note}</p>}
-      {shown.map((m) => (
-        <div className="month" key={m.key}>
-          <h3 className="month-head">
+      {shown.map((m, i) => (
+        <details className="month" key={m.key} open={i === 0 && m.changes.length <= 4}>
+          <summary className="month-head">
             {monthLong(m.key)} <span>{count(m.changes.length, "change", "changes").toLowerCase()}</span>
-          </h3>
+          </summary>
           <ChangeList changes={m.changes} />
-        </div>
+        </details>
       ))}
       <p className="fine">
         Last checked {longDate(e.date)}; next check {longDate(nextMonday(e.date))}. A change is recorded only when the page it cites says so.
@@ -309,7 +311,7 @@ export function Editions({ data }: { data: ObservatoryData }) {
           <span className="ed-sum">
             {m.seed ? "Re-oriented to the current thesis; " : ""}
             {count(m.changes.length, "change", "changes").toLowerCase()}
-            {m.report && <> · <a href={m.report.href}>Edition (PDF)</a></>}
+            {m.report && <> · <a href={m.report}>Edition (PDF)</a></>}
           </span>
           {m.changes.length > 0 && (
             <span className="ed-heads">
