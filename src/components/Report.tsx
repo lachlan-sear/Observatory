@@ -158,7 +158,7 @@ function ChangeList({ changes }: { changes: ObservatoryData["changes"] }) {
     <ol className="changes">
       {changes.map((c) => (
         <li key={c.company + c.kind + c.headline}>
-          <span className={`kind kind-${c.kind}`}>{c.kind === "exit" ? "Exit" : c.kind === "round" ? "Round" : c.kind === "shutdown" ? "Shut down" : "Note"}</span>
+          <span className={`kind kind-${c.kind}`}>{c.kind === "exit" ? "Exit" : c.kind === "round" ? "Round" : c.kind === "shutdown" ? "Shut down" : c.kind === "added" ? "Joined" : "Note"}</span>
           <span className="ch-head">{c.headline}</span>
           <span className="ch-meta">
             <span className="dot" style={{ background: c.kind === "exit" ? "var(--brass)" : sectorVar(c.sector) }} aria-hidden />
@@ -327,7 +327,7 @@ export function Method({ data }: { data: ObservatoryData }) {
         </li>
         <li>
           <h4>Scout and radar</h4>
-          <p>Web searches shaped by the interests file, plus up to twelve other sources (some need a free key), find new candidates and score them on its rubric. They go to an inbox, never straight into the map.</p>
+          <p>Web searches shaped by the interests file, plus up to twelve other sources (some need a free key), find new candidates and score them on its rubric. The strongest join the map with no figures, drawn hollow until the next refresh source-checks them; the rest wait in an inbox for a person.</p>
         </li>
         <li>
           <h4>Publish</h4>
