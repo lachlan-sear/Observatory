@@ -178,9 +178,10 @@ export function ThisEdition({ data }: { data: ObservatoryData }) {
   const now = all[0];
   const name = monthLong(now.key).split(" ")[0];
   const held = data.heldForReview;
+  const checks = count(now.checks, "weekly check", "weekly checks").toLowerCase();
   const lead = now.changes.length
-    ? `${name} so far: ${count(now.changes.length, "change", "changes").toLowerCase()} across ${count(now.checks, "weekly check", "weekly checks").toLowerCase()} of ${e.checked} companies.`
-    : `A quiet ${name}: ${count(now.checks, "weekly check", "weekly checks").toLowerCase()} of ${e.checked} companies and nothing to record.`;
+    ? `${name} so far: ${count(now.changes.length, "change", "changes").toLowerCase()} across ${checks}.`
+    : `A quiet ${name}: ${checks} and nothing to record.`;
   const shown = all.filter((m) => m.changes.length > 0).slice(0, 3);
   const pdfs = all.filter((m) => m.report);
   return (
