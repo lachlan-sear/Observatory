@@ -1,6 +1,6 @@
 import Orrery from "@/components/Orrery";
 import CompanyTable from "@/components/CompanyTable";
-import { Editions, Exits, editionHref, Method, MoneyStrip, Orbits, ThisEdition, Where } from "@/components/Report";
+import { Deals, Editions, Exits, editionHref, Method, MoneyStrip, Orbits, ThisEdition, Where } from "@/components/Report";
 import { getObservatory } from "@/lib/data";
 import { sectorStyles } from "@/lib/format";
 import { longDate, monthLong, nextMonday, usd } from "@/lib/format";
@@ -43,6 +43,7 @@ export default async function Page() {
             <a href="#edition">Latest</a>
             <a href="#orbits">Orbits</a>
             <a href="#capital">Capital</a>
+            <a href="#deals">M&amp;A</a>
             <a href="#companies">Companies</a>
             <a href="#method">Method</a>
             {latestReport && <a href={editionHref(latestReport.month)}>{monthLong(latestReport.month).split(" ")[0]} edition (PDF)</a>}
@@ -124,6 +125,13 @@ export default async function Page() {
               <h3>Exits</h3>
             </div>
             <Exits companies={companies} />
+          </div>
+          <div className="wrap split" id="deals">
+            <div className="split-head">
+              <h3>Acquisitions</h3>
+              <p>What the companies on the map are buying, each deal linked to its announcement.</p>
+            </div>
+            <Deals companies={companies} />
           </div>
         </section>
 

@@ -41,7 +41,10 @@ export async function getObservatory(): Promise<{ data: ObservatoryData; live: b
 export async function getEdition(month: string): Promise<ArrayBuffer | null> {
   const base = process.env.OBSERVATORY_DATA_URL || DEFAULT_URL;
   if (!base.includes("observatory.json")) return null;
-  const url = base.replace("observatory.json", `reports/${month}.pdf`);
+  // As with the data file, a new deploy fetches afresh instead of reusing the last deploy's copy.
+  const deploy = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA;
+  const file = base.replace("observatory.json", `reports/${month}.pdf`);
+  const url = deploy && !file.includes("api.github.com") ? `${file}${file.includes("?") ? "&" : "?"}d=${deploy}` : file;
   const token = process.env.OBSERVATORY_DATA_TOKEN;
   const headers: Record<string, string> = {};
   if (url.includes("api.github.com")) headers.Accept = "application/vnd.github.raw+json";

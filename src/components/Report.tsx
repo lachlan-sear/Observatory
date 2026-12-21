@@ -134,7 +134,7 @@ export function Where({ companies: all, sectors }: { companies: Company[]; secto
 /* ---------- This edition ---------- */
 
 export const editionHref = (month: string) => `/editions/${month}.pdf`;
-const NUM = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
+const NUM = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 const count = (n: number, one: string, many: string) => `${NUM[n] ?? n} ${n === 1 ? one : many}`;
 
 /** The weekly checks rolled up by calendar month, newest first. */
@@ -256,6 +256,52 @@ export function Exits({ companies }: { companies: Company[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/* ---------- M&A: what the companies on the map are buying ---------- */
+
+export function Deals({ companies }: { companies: Company[] }) {
+  const buyers = companies
+    .filter((c) => (c.acquisitions?.length ?? 0) > 0)
+    .map((c) => ({ ...c, deals: [...c.acquisitions!].sort((x, y) => y.date.localeCompare(x.date)) }))
+    .sort((x, y) => y.deals.length - x.deals.length || x.name.localeCompare(y.name));
+  if (buyers.length === 0) return <p className="fine">No acquisitions by companies on the map are on record yet.</p>;
+  const total = buyers.reduce((n, c) => n + c.deals.length, 0);
+  const own = (c: (typeof buyers)[number]) => c.deals.filter((d) => d.core).length;
+  const reading = (c: (typeof buyers)[number]) => {
+    const k = own(c), n = c.deals.length;
+    return `${k === 0 ? "none" : k === n ? "all" : count(k, "", "").trim().toLowerCase()} in its own market`;
+  };
+  return (
+    <div className="edition deals">
+      <p className="lede-sm">
+        {`${count(buyers.length, "company", "companies")} on the map ${buyers.length === 1 ? "has" : "have"} made ${count(total, "acquisition", "acquisitions").toLowerCase()} on record. `}
+        An acquisition is read as in the buyer&apos;s own market when the target sold into it, and as adjacent when it did not.
+      </p>
+      {buyers.map((c) => (
+        <details className="month" key={c.name}>
+          <summary className="month-head">
+            <span className="dot" style={{ background: sectorVar(c.sector) }} aria-hidden />
+            {c.name} <span>{count(c.deals.length, "acquisition", "acquisitions").toLowerCase()}, {reading(c)}</span>
+          </summary>
+          <ol className="changes">
+            {c.deals.map((d) => (
+              <li key={d.target}>
+                <span className="kind">{d.core ? "Own market" : "Adjacent"}</span>
+                <span className="ch-head">{d.target}</span>
+                {d.what && <span className="ch-what">{d.what}</span>}
+                <span className="ch-meta">
+                  {month(d.date)}
+                  {d.field && <> · {d.field}</>}
+                  {" "}<a href={d.source} target="_blank" rel="noreferrer">{domain(d.source)}</a>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      ))}
+    </div>
   );
 }
 

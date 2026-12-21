@@ -4,6 +4,7 @@ export type Round = {
 export type Exit = {
   type?: string; acquirer?: string; date?: string; value?: string; state?: string; source?: string;
 };
+export type Acquisition = { target: string; what?: string; field?: string; core?: boolean; date: string; source: string };
 export type Company = {
   id: number;
   name: string;
@@ -28,6 +29,8 @@ export type Company = {
   verifiedBy: string;
   confidence: string | null;
   sources: string[];
+  /** Companies this one has bought, each with its source. */
+  acquisitions?: Acquisition[];
 };
 export type Sector = { id: string; name: string; short: string; description: string; color?: string | null };
 export type Change = { company: string; sector: string; kind: string; headline: string; date: string; source?: string };

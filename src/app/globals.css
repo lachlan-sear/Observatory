@@ -127,6 +127,11 @@ code { font: 500 0.9em/1 ui-monospace, Menlo, monospace; background: var(--line-
 .month[open] > .month-head::after { content: "Hide"; }
 .month-head:hover::after { color: var(--ink); text-decoration: underline; }
 .month .changes { margin-bottom: 0; }
+.month-head .dot { align-self: center; flex: none; }
+.deals .kind { white-space: nowrap; grid-row: span 3; }
+.ch-what { font-size: 14.5px; color: var(--ink-2); max-width: 44rem; }
+.deals .changes li { grid-template-columns: 104px 1fr; }
+#deals { scroll-margin-top: 72px; }
 .month + .month { margin-top: 0; }
 .report-link { margin: 0 0 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .report-link span { font-size: 14px; color: var(--ink-2); margin-right: 4px; }
@@ -277,7 +282,7 @@ th.num button { padding-right: 12px; text-align: right; }
   .flow { grid-template-columns: 1fr; }
   .flow li:nth-child(even) { padding-left: 0; border-left: 0; }
   .bars li { grid-template-columns: 110px 1fr 24px; }
-  .changes li { grid-template-columns: 1fr; }
+  .changes li, .deals .changes li { grid-template-columns: 1fr; }
   .kind { grid-row: auto; }
   .orrery-card { width: calc(100% - 8px); left: 4px !important; }
 }
