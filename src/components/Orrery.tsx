@@ -359,23 +359,41 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
         }
         if (!focus && !narrow) {
           const mission = pal.theme !== "paper";
-          ctx.font = mission ? `400 ${compact ? 12 : 13}px ${pal.title}` : `400 ${compact ? 14 : 16}px ${pal.title}`;
+          ctx.font = mission ? `400 ${compact ? 12 : thesis ? 14 : 13}px ${pal.title}` : `400 ${compact ? 14 : thesis ? 19 : 16}px ${pal.title}`;
           if (mission && "letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0.32em";
           ctx.fillStyle = pal.ink;
           ctx.textAlign = "center";
-          const ty = q.y + (thesis ? (mission ? 62 : 46) : mission ? 44 : 34);
-          ctx.fillText(pal.titleCase(thesisName), q.x, ty);
+          const ty = q.y + (thesis ? (mission ? 62 : 48) : mission ? 44 : 34);
+          const name = thesis ? "The thesis" : thesisName;
+          ctx.fillText(pal.titleCase(name), q.x, ty);
+          const tw = ctx.measureText(pal.titleCase(name)).width - (mission ? 4 : 0);
           if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
           if (thesis) {
+            // Underlined like a link, with the instruction beneath: the centre is the way in to the argument.
+            const on = hoverRef.current === "\u2609";
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = on ? 1.6 : 1;
+            ctx.beginPath();
+            ctx.moveTo(q.x - tw / 2, ty + 5);
+            ctx.lineTo(q.x + tw / 2, ty + 5);
+            ctx.stroke();
+            ctx.lineWidth = 1;
             ctx.font = `500 12px ${pal.label}`;
             ctx.fillStyle = pal.ink2;
-            ctx.fillText(hoverRef.current === "\u2609" ? "Read the thesis \u2192" : "Click to read the thesis", q.x, ty + 19);
+            ctx.fillText("Click here", q.x, ty + 23);
+            hits.push({ kind: "sun", x: q.x, y: ty + 6, r: Math.max(34, tw / 2 + 8) });
           }
         } else if (!focus && narrow && thesis) {
-          ctx.font = `500 11px ${pal.label}`;
-          ctx.fillStyle = pal.ink2;
+          ctx.font = `500 12px ${pal.label}`;
+          ctx.fillStyle = pal.ink;
           ctx.textAlign = "center";
-          ctx.fillText("Tap for the thesis", q.x, q.y + 30);
+          ctx.fillText("The thesis", q.x, q.y + 31);
+          const tw = ctx.measureText("The thesis").width;
+          ctx.strokeStyle = pal.ink;
+          ctx.beginPath();
+          ctx.moveTo(q.x - tw / 2, q.y + 34.5);
+          ctx.lineTo(q.x + tw / 2, q.y + 34.5);
+          ctx.stroke();
         }
         ctx.globalAlpha = 1;
       }
