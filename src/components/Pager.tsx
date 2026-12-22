@@ -13,6 +13,7 @@ export default function Pager({ names }: { names: string[] }) {
   const [idx, setIdx] = useState(0);
   const idxRef = useRef(0);
   const glideUntil = useRef(0);
+  const glideTo = useRef<number | null>(null);
 
   const main = () => document.querySelector<HTMLElement>("main.pager");
   const panels = () => Array.from(main()?.querySelectorAll<HTMLElement>(":scope > section") || []);
@@ -26,7 +27,8 @@ export default function Pager({ names }: { names: string[] }) {
     // Record the destination at once, so a second press mid-glide moves on from there.
     idxRef.current = to;
     setIdx(to);
-    glideUntil.current = performance.now() + 900;
+    glideUntil.current = performance.now() + 1500;
+    glideTo.current = to;
     m.scrollTo({ left: to * m.clientWidth, behavior: reduce ? "auto" : "smooth" });
   }, []);
 
@@ -36,12 +38,18 @@ export default function Pager({ names }: { names: string[] }) {
     const mq = window.matchMedia(WIDE);
 
     const sync = () => {
-      if (performance.now() < glideUntil.current) return; // mid-glide: the arrows already set where we are going
+      // Mid-glide the arrows have already said where we are going: wait until the page arrives
+      // (or the glide has plainly stalled) before reading the position back.
+      if (glideTo.current != null) {
+        const arrived = Math.abs(m.scrollLeft - glideTo.current * m.clientWidth) < 4;
+        if (!arrived && performance.now() < glideUntil.current) return;
+        glideTo.current = null;
+      }
       const i = Math.round(m.scrollLeft / Math.max(1, m.clientWidth));
       if (i !== idxRef.current) { idxRef.current = i; setIdx(i); }
     };
     let settle = 0;
-    const onScroll = () => { sync(); window.clearTimeout(settle); settle = window.setTimeout(() => { glideUntil.current = 0; sync(); }, 160); };
+    const onScroll = () => { sync(); window.clearTimeout(settle); settle = window.setTimeout(sync, 160); };
 
     const onResize = () => { if (mq.matches) m.scrollTo({ left: idxRef.current * m.clientWidth, behavior: "auto" }); };
 
