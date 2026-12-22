@@ -22,12 +22,14 @@ type Props = {
   companies: Company[];
   changes: Change[];
   thesisName: string;
+  belief?: string;
+  thesis?: string;
   editionDate?: string;
   hidden?: string[];
   compact?: boolean;
 };
 
-type Hit = { kind: "moon" | "planet" | "exit"; x: number; y: number; r: number; company?: Company; sector?: Sector };
+type Hit = { kind: "moon" | "planet" | "exit" | "sun"; x: number; y: number; r: number; company?: Company; sector?: Sector };
 
 /* The canvas reads its colours and faces from the page's CSS variables, so the
    theme switch restyles the plate as well as the page. */
@@ -67,7 +69,7 @@ function moonRadius(c: Company) {
 
 const NONE: string[] = [];
 
-export default function Orrery({ sectors, companies, changes, thesisName, editionDate, hidden = NONE, compact = false }: Props) {
+export default function Orrery({ sectors, companies, changes, thesisName, belief, thesis, editionDate, hidden = NONE, compact = false }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hitsRef = useRef<Hit[]>([]);
@@ -85,6 +87,7 @@ export default function Orrery({ sectors, companies, changes, thesisName, editio
   const hoverRef = useRef<string | null>(null);
   const [hover, setHover] = useState<{ hit: Hit; x: number; y: number } | null>(null);
   const [zoomed, setZoomed] = useState<string | null>(null);
+  const [thesisOpen, setThesisOpen] = useState(false);
   const [extraHidden, setExtraHidden] = useState<string[]>([]);
 
   // Embedding pages (the desks) can hide a reader's own portfolio:
@@ -304,7 +307,7 @@ export default function Orrery({ sectors, companies, changes, thesisName, editio
         const sc = Math.min(scale, 1.6);
         if (pal.theme !== "paper") {
           // Gargantua: a black hole with its accretion light, the one light source on the screen.
-          const R = (narrow ? 10 : 12.5) * sc;
+          const R = (narrow ? 11 : thesis ? 17 : 12.5) * sc;
           const g = ctx.createRadialGradient(q.x, q.y, R * 0.9, q.x, q.y, R * 2.6);
           g.addColorStop(0, pal.gargantua);
           g.addColorStop(0.18, pal.gargantua);
@@ -333,12 +336,26 @@ export default function Orrery({ sectors, companies, changes, thesisName, editio
         } else {
           ctx.fillStyle = pal.ink;
           ctx.beginPath();
-          ctx.arc(q.x, q.y, 5.5 * sc, 0, Math.PI * 2);
+          ctx.arc(q.x, q.y, (thesis ? (narrow ? 7.5 : 10) : 5.5) * sc, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = pal.line;
           ctx.beginPath();
-          ctx.arc(q.x, q.y, 14 * sc, 0, Math.PI * 2);
+          ctx.arc(q.x, q.y, (thesis ? (narrow ? 15 : 20) : 14) * sc, 0, Math.PI * 2);
           ctx.stroke();
+        }
+        if (thesis && !focus) {
+          // A slow ring breathing out from the centre: the one thing on the map that asks to be pressed.
+          const base = (pal.theme !== "paper" ? 30 : 20) * sc * (narrow ? 0.75 : 1);
+          const ph = reduce ? 0.35 : (t * 0.45) % 1;
+          ctx.globalAlpha = a * (1 - ph) * 0.5;
+          ctx.strokeStyle = pal.theme !== "paper" ? pal.gargantua : pal.ink;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, base + ph * 16 * sc, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = a * (1 - 0.6 * k);
+          hits.push({ kind: "sun", x: q.x, y: q.y, r: (narrow ? 26 : 40) * sc });
         }
         if (!focus && !narrow) {
           const mission = pal.theme !== "paper";
@@ -346,8 +363,19 @@ export default function Orrery({ sectors, companies, changes, thesisName, editio
           if (mission && "letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0.32em";
           ctx.fillStyle = pal.ink;
           ctx.textAlign = "center";
-          ctx.fillText(pal.titleCase(thesisName), q.x, q.y + (mission ? 44 : 34));
+          const ty = q.y + (thesis ? (mission ? 62 : 46) : mission ? 44 : 34);
+          ctx.fillText(pal.titleCase(thesisName), q.x, ty);
           if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
+          if (thesis) {
+            ctx.font = `500 12px ${pal.label}`;
+            ctx.fillStyle = pal.ink2;
+            ctx.fillText(hoverRef.current === "\u2609" ? "Read the thesis \u2192" : "Click to read the thesis", q.x, ty + 19);
+          }
+        } else if (!focus && narrow && thesis) {
+          ctx.font = `500 11px ${pal.label}`;
+          ctx.fillStyle = pal.ink2;
+          ctx.textAlign = "center";
+          ctx.fillText("Tap for the thesis", q.x, q.y + 30);
         }
         ctx.globalAlpha = 1;
       }
@@ -574,7 +602,7 @@ export default function Orrery({ sectors, companies, changes, thesisName, editio
       vis.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [sectors, live, exits, pulsing, travelling, thesisName, compact, themeTick]);
+  }, [sectors, live, exits, pulsing, travelling, thesisName, thesis, compact, themeTick]);
 
   useEffect(() => {
     zoomRef.current.target = zoomed;
@@ -589,7 +617,7 @@ export default function Orrery({ sectors, companies, changes, thesisName, editio
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setZoomed(null);
+      if (e.key === "Escape") { setZoomed(null); setThesisOpen(false); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -615,18 +643,20 @@ export default function Orrery({ sectors, companies, changes, thesisName, editio
   const onMove = (e: React.PointerEvent) => {
     const p = pick(e.clientX, e.clientY);
     const before = hoverRef.current;
-    hoverRef.current = p?.hit.company?.name || null;
+    hoverRef.current = p?.hit.kind === "sun" ? "\u2609" : p?.hit.company?.name || null;
     if (before !== hoverRef.current) renderRef.current && window.matchMedia("(prefers-reduced-motion: reduce)").matches && renderRef.current();
     setHover(p);
     if (canvasRef.current) canvasRef.current.style.cursor = p ? "pointer" : "default";
   };
 
   const onClick = (e: React.MouseEvent) => {
+    if (thesisOpen) { setThesisOpen(false); return; }
     const p = pick(e.clientX, e.clientY);
     if (!p) {
       if (zoomed) setZoomed(null);
       return;
     }
+    if (p.hit.kind === "sun") { setHover(null); setThesisOpen(true); return; }
     if (p.hit.kind === "planet" && p.hit.sector) setZoomed(zoomed === p.hit.sector.id ? null : p.hit.sector.id);
     else if (p.hit.kind === "moon" && p.hit.sector && !zoomed) setZoomed(p.hit.sector.id);
     else setHover(p);
@@ -650,6 +680,11 @@ export default function Orrery({ sectors, companies, changes, thesisName, editio
         aria-label={`Orrery of ${visible.length} companies across ${sectors.length} sectors, with ${exits.length} exits on the outer ring. The full list is in the table below.`}
       />
       <div className="orrery-sectors" role="group" aria-label="Zoom into a sector">
+        {zoomed && (
+          <button type="button" className="orrery-back" onClick={() => setZoomed(null)}>
+            <span aria-hidden>&larr;</span> Back
+          </button>
+        )}
         {sectors.map((s) => (
           <button
             key={s.id}
@@ -661,11 +696,6 @@ export default function Orrery({ sectors, companies, changes, thesisName, editio
             {s.short || s.name}
           </button>
         ))}
-        {zoomed && (
-          <button type="button" className="orrery-back" onClick={() => setZoomed(null)}>
-            All orbits
-          </button>
-        )}
       </div>
       {zoomSector && !compact && <p className="orrery-zoomnote">{zoomSector.description}</p>}
       <div className="orrery-key" aria-hidden>
@@ -674,6 +704,16 @@ export default function Orrery({ sectors, companies, changes, thesisName, editio
         {pulsing.size > 0 && <span><i className="k-pulse" />Round in the last six weeks</span>}
         {exits.length > 0 && <span><i className="k-exit" />Agreed or completed exit</span>}
       </div>
+      {thesisOpen && thesis && (
+        <div className="orrery-thesis" role="dialog" aria-label="The thesis">
+          <button type="button" className="ot-close" onClick={() => setThesisOpen(false)}>
+            <span aria-hidden>&larr;</span> Back
+          </button>
+          <p className="ot-kicker">The thesis</p>
+          {belief && <p className="ot-belief">{belief}</p>}
+          <p className="ot-body">{thesis}</p>
+        </div>
+      )}
       {hover && card && (
         <div
           className="orrery-card"

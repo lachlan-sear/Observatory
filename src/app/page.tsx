@@ -76,14 +76,8 @@ export default async function Page() {
               )}
             </div>
             <div className="hero-plate">
-              <Orrery sectors={thesis.sectors} companies={companies} changes={data.changes} thesisName={thesis.name} editionDate={edition?.date} />
+              <Orrery sectors={thesis.sectors} companies={companies} changes={data.changes} thesisName={thesis.name} belief={firstSentence} thesis={rest || undefined} editionDate={edition?.date} />
             </div>
-            {rest && (
-              <div className="hero-b split">
-                <div className="split-head"><h2>The thesis</h2></div>
-                <p className="belief-more">{rest}</p>
-              </div>
-            )}
           </div>
         </section>
 
