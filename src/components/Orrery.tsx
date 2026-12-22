@@ -459,7 +459,8 @@ export default function Orrery({ sectors, companies, changes, thesisName, editio
                 ctx.arc(M.x, M.y, mr + 4, 0, Math.PI * 2);
                 ctx.stroke();
               }
-              const biggest = j === moons.reduce((bi, m, mi) => ((m.raisedUsdM || 0) > (moons[bi].raisedUsdM || 0) ? mi : bi), 0);
+              const rank = moons.filter((m) => (m.raisedUsdM || 0) > (c.raisedUsdM || 0)).length;
+              const biggest = rank < (W >= 1000 && !compact ? 2 : 1);
               if (!labelFocus && !isHover && biggest && !narrow && k < 0.05 && t > 2.6 && (c.raisedUsdM || 0) > 0) {
                 ctx.font = `400 11px ${pal.label}`;
                 ctx.fillStyle = pal.ink2;

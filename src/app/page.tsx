@@ -61,8 +61,7 @@ export default async function Page() {
               <h1>{thesis.name}</h1>
               <p className="belief">{firstSentence}</p>
             </div>
-            <div className="hero-b">
-              {rest && <p className="belief-more">{rest}</p>}
+            <div className="hero-facts">
               <p className="ledger">
                 {active.length} companies across {word(thesis.sectors.length)} orbits, at least {usd(capital)} raised between
                 them. {exitSentence}
@@ -79,6 +78,12 @@ export default async function Page() {
             <div className="hero-plate">
               <Orrery sectors={thesis.sectors} companies={companies} changes={data.changes} thesisName={thesis.name} editionDate={edition?.date} />
             </div>
+            {rest && (
+              <div className="hero-b split">
+                <div className="split-head"><h2>The thesis</h2></div>
+                <p className="belief-more">{rest}</p>
+              </div>
+            )}
           </div>
         </section>
 
