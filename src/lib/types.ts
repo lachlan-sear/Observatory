@@ -59,6 +59,26 @@ export type ObservatoryData = {
   companies: Company[];
   candidates: Candidate[];
   heldForReview: number;
+  /** Dated calls and how each has played out. Absent in files published before 22 Dec 2026. */
+  calls?: Call[];
+  /** The bar a scout find must clear to join the map on its own, and the calibration it rests on. */
+  scout?: { autoAdd: boolean; addThreshold: number | null; requireTrack: boolean;
+    calibration: { date: string; n: number; min: number; lowerQuartile: number; median: number; upperQuartile: number; max: number } | null };
   method: { schedule: string; requireSourceMatch: boolean; excludedCount: number };
   audit?: { date: string; passed: number; checked: number; unreadable?: number; notStated?: number } | null;
+};
+
+export type Call = {
+  id: string;
+  /** YYYY-MM or YYYY-MM-DD */
+  date: string;
+  /** "public record": the date is a commit anyone can check. "author": the author's own date. */
+  dated: "public record" | "author";
+  title: string;
+  company: string | null;
+  sector: string;
+  call: string;
+  status: "open" | "early support" | "played out" | "wrong";
+  outcome: { date: string; text: string; source: string | null } | null;
+  caveat: string;
 };

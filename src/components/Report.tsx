@@ -371,3 +371,42 @@ export function Editions({ data }: { data: ObservatoryData }) {
     </ol>
   );
 }
+
+
+/* The calls ledger: what was said, when, and what has happened since.
+   Each card states how its date can be checked and what would make it wrong. */
+function callDate(d: string): string {
+  return d.length > 7 ? longDate(d) : monthLong(d);
+}
+
+export function Calls({ data }: { data: ObservatoryData }) {
+  const calls = data.calls || [];
+  if (!calls.length) return null;
+  const label: Record<string, string> = { "open": "Open", "early support": "Early support", "played out": "Played out", "wrong": "Wrong" };
+  return (
+    <>
+      <div className="calls">
+        {calls.map((c) => (
+          <article key={c.id} className={`call call-${c.status.replace(" ", "-")}`} style={{ ["--oc" as string]: sectorVar(c.sector) }}>
+            <p className="call-top">
+              <span className="call-status">{label[c.status] || c.status}</span>
+              <span>{callDate(c.date)}</span>
+            </p>
+            <h3>{c.title}</h3>
+            <p className="call-text">{c.call}</p>
+            <div className="call-out">
+              <p className="call-k">{c.outcome ? `What happened, ${callDate(c.outcome.date)}` : "What has happened"}</p>
+              <p>
+                {c.outcome ? c.outcome.text : "Nothing yet. This one is open."}
+                {c.outcome?.source && <> <a href={c.outcome.source} target="_blank" rel="noreferrer">{domain(c.outcome.source)}</a></>}
+              </p>
+            </div>
+            <p className="call-caveat">{c.caveat}</p>
+            <p className="call-dated">{c.dated === "public record" ? "Dated by the public commit history." : "Dated by the author."}</p>
+          </article>
+        ))}
+      </div>
+      <p className="fine">A call is recorded when it is made and never edited afterwards; only its outcome is added. Wrong calls stay on the page.</p>
+    </>
+  );
+}

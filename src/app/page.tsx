@@ -2,7 +2,7 @@ import OrbitCards from "@/components/OrbitCards";
 import Pager from "@/components/Pager";
 import Orrery from "@/components/Orrery";
 import CompanyTable from "@/components/CompanyTable";
-import { Deals, Exits, editionHref, Method, MoneyStrip, ThisEdition, Where } from "@/components/Report";
+import { Calls, Deals, Exits, editionHref, Method, MoneyStrip, ThisEdition, Where } from "@/components/Report";
 import { getObservatory } from "@/lib/data";
 import { sectorStyles } from "@/lib/format";
 import { longDate, monthLong, nextMonday, usd } from "@/lib/format";
@@ -43,6 +43,7 @@ export default async function Page() {
           <a className="wordmark" href="#map">The Observatory</a>
           <nav aria-label="Sections">
             <a href="#edition">Latest</a>
+            {(data.calls || []).length > 0 && <a href="#calls">Calls</a>}
             <a href="#orbits">Orbits</a>
             <a href="#capital">Capital</a>
             <a href="#deals">M&amp;A</a>
@@ -91,6 +92,18 @@ export default async function Page() {
             <ThisEdition data={data} />
           </div>
         </section>
+
+        {(data.calls || []).length > 0 && (
+          <section id="calls" className="band" data-title="Calls">
+            <div className="wrap split">
+              <div className="split-head">
+                <h2>Calls</h2>
+                <p>What this map has said, when it said it, and what has happened since.</p>
+              </div>
+              <Calls data={data} />
+            </div>
+          </section>
+        )}
 
         <section id="orbits" className="band" data-title="The orbits">
           <div className="wrap">
@@ -145,7 +158,9 @@ export default async function Page() {
             {data.candidates.length > 0 ? (
               <div className="radar">
                 <h3>On the radar</h3>
-                <p className="fine">The scout&apos;s shortlist from the latest run. A find that scores 7.5 or more joins the map on its own; these wait for a person.</p>
+                <p className="fine">The scout&apos;s shortlist from the latest run. {data.scout?.addThreshold
+                  ? `A find joins the map on its own only if the agent would track it and it scores ${data.scout.addThreshold} or more${data.scout.calibration ? `, the upper quartile of what ${data.scout.calibration.n} companies already on the map score on the same thin information` : ""}. These wait for a person.`
+                  : "These wait for a person."}</p>
                 <ul>
                   {data.candidates.slice(0, 8).map((c) => (
                     <li key={c.name}><strong>{c.name}</strong> {c.oneLiner.startsWith(`${c.name} is `) ? c.oneLiner.slice(c.name.length + 4).replace(/^an? /, (m) => m.charAt(0).toUpperCase() + m.slice(1)) : c.oneLiner} <span className="muted">Scored {c.score} of 10</span></li>
@@ -185,7 +200,7 @@ export default async function Page() {
           </footer>
         </section>
       </main>
-      <Pager names={["The map", "What's changed", "The orbits", "Capital and M&A", "Every company", "Method"]} />
+      <Pager names={["The map", "What's changed", ...((data.calls || []).length > 0 ? ["Calls"] : []), "The orbits", "Capital and M&A", "Every company", "Method"]} />
 
     </>
   );
