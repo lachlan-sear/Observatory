@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "The Observatory",
+  title: "The Observatory · Permission to operate",
   description:
     "A live map of the companies in an investment thesis, checked against source every week. Reference instance: Permission to operate — regulated vertical AI, defence, robotics and AI assurance.",
   openGraph: {

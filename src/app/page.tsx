@@ -46,7 +46,7 @@ export default async function Page() {
             <a href="#deals">M&amp;A</a>
             <a href="#companies">Companies</a>
             <a href="#method">Method</a>
-            {latestReport && <a href={editionHref(latestReport.month)}>{monthLong(latestReport.month).split(" ")[0]} edition (PDF)</a>}
+            {latestReport && <a className="nav-pdf" href={editionHref(latestReport.month)} aria-label={`${monthLong(latestReport.month)} edition, PDF`}>{monthLong(latestReport.month).split(" ")[0]} edition <span aria-hidden>&darr;</span></a>}
           </nav>
           <ThemeSwitch />
         </div>
