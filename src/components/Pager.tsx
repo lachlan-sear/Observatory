@@ -12,6 +12,7 @@ const WIDE = "(min-width: 900px) and (min-height: 560px)";
 export default function Pager({ names }: { names: string[] }) {
   const [idx, setIdx] = useState(0);
   const idxRef = useRef(0);
+  const glideUntil = useRef(0);
 
   const main = () => document.querySelector<HTMLElement>("main.pager");
   const panels = () => Array.from(main()?.querySelectorAll<HTMLElement>(":scope > section") || []);
@@ -22,6 +23,10 @@ export default function Pager({ names }: { names: string[] }) {
     const n = panels().length;
     const to = Math.max(0, Math.min(n - 1, i));
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Record the destination at once, so a second press mid-glide moves on from there.
+    idxRef.current = to;
+    setIdx(to);
+    glideUntil.current = performance.now() + 900;
     m.scrollTo({ left: to * m.clientWidth, behavior: reduce ? "auto" : "smooth" });
   }, []);
 
@@ -30,13 +35,13 @@ export default function Pager({ names }: { names: string[] }) {
     if (!m) return;
     const mq = window.matchMedia(WIDE);
 
-    let raf = 0;
     const sync = () => {
-      raf = 0;
+      if (performance.now() < glideUntil.current) return; // mid-glide: the arrows already set where we are going
       const i = Math.round(m.scrollLeft / Math.max(1, m.clientWidth));
       if (i !== idxRef.current) { idxRef.current = i; setIdx(i); }
     };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(sync); };
+    let settle = 0;
+    const onScroll = () => { sync(); window.clearTimeout(settle); settle = window.setTimeout(() => { glideUntil.current = 0; sync(); }, 160); };
 
     const onResize = () => { if (mq.matches) m.scrollTo({ left: idxRef.current * m.clientWidth, behavior: "auto" }); };
 
@@ -90,7 +95,7 @@ export default function Pager({ names }: { names: string[] }) {
       m.removeEventListener("wheel", onWheel);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("keydown", onKey);
-      if (raf) cancelAnimationFrame(raf);
+      window.clearTimeout(settle);
     };
   }, [go]);
 
@@ -109,11 +114,11 @@ export default function Pager({ names }: { names: string[] }) {
   const next = idx < names.length - 1 ? names[idx + 1] : null;
   return (
     <div className="dock" role="navigation" aria-label="Move between sections">
-      <button type="button" className="dock-prev" onClick={() => go(idx - 1)} disabled={!prev} aria-label={prev ? `Back to ${prev}` : "Back"}>
+      <button type="button" className="dock-prev" onClick={() => go(idxRef.current - 1)} disabled={!prev} aria-label={prev ? `Back to ${prev}` : "Back"}>
         <span aria-hidden>&larr;</span>{prev && <span className="dock-name">{prev}</span>}
       </button>
       <span className="dock-count" aria-live="polite">{idx + 1} / {names.length}</span>
-      <button type="button" className="dock-next" onClick={() => go(next ? idx + 1 : 0)} aria-label={next ? `On to ${next}` : `Back to ${names[0]}`}>
+      <button type="button" className="dock-next" onClick={() => go(idxRef.current < names.length - 1 ? idxRef.current + 1 : 0)} aria-label={next ? `On to ${next}` : `Back to ${names[0]}`}>
         <span className="dock-name">{next || `Back to ${names[0].toLowerCase()}`}</span><span aria-hidden>{next ? "\u2192" : "\u21BA"}</span>
       </button>
     </div>
