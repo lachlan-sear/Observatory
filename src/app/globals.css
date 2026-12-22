@@ -59,7 +59,7 @@ code { font: 500 0.9em/1 ui-monospace, Menlo, monospace; background: var(--line-
   margin: 0 0 20px;
   font-variation-settings: "opsz" 72;
 }
-.belief { font: 400 clamp(20px, 2vw, 26px)/1.4 var(--serif); margin: 0 0 22px; max-width: 52rem; text-wrap: balance; }
+.belief { font: 400 clamp(20px, 1.85vw, 26px)/1.4 var(--serif); margin: 0 0 22px; text-wrap: balance; }
 .belief-more { font-size: 16px; line-height: 1.65; color: var(--ink-2); max-width: var(--measure); margin: 0; }
 .ledger { font: 400 17px/1.5 var(--serif); margin: 0; }
 .stamp { font-size: 13.5px; color: var(--muted); margin: 0; display: flex; gap: 8px; align-items: baseline; }
@@ -346,7 +346,7 @@ body { transition: background-color 2s cubic-bezier(0.16, 1, 0.3, 1), color 2s c
   font: 300 clamp(30px, 4.6vw, 64px)/1.16 var(--display); letter-spacing: 0.14em; text-transform: uppercase;
   font-variation-settings: normal; margin-bottom: 24px;
 }
-:is([data-theme="deepspace"], [data-theme="discovery"]) .belief { font-family: var(--sans); letter-spacing: -0.01em; }
+:is([data-theme="deepspace"], [data-theme="discovery"]) .belief { font-family: var(--sans); font-size: clamp(19px, 1.6vw, 23px); letter-spacing: -0.01em; }
 :is([data-theme="deepspace"], [data-theme="discovery"]) .ledger { font: 400 17px/1.5 var(--sans); }
 :is([data-theme="deepspace"], [data-theme="discovery"]) :is(.split-head h2, .split-head.wide h2) {
   font: 400 26px/1.2 var(--display); letter-spacing: 0.14em; text-transform: uppercase;
