@@ -511,7 +511,7 @@ body { transition: background-color 2s cubic-bezier(0.16, 1, 0.3, 1), color 2s c
   }
   main.pager::-webkit-scrollbar { display: none; }
   main.pager > section, main.pager > section.band {
-    flex: 0 0 100%; min-width: 0; height: 100%; overflow-y: auto; overflow-x: hidden;
+    flex: 0 0 100%; min-width: 0; height: 100%; overflow-y: auto; overflow-x: hidden; position: relative;
     scroll-snap-align: start; scroll-snap-stop: always; scroll-behavior: smooth;
     margin-top: 0; border-top: 0; padding-top: 44px; padding-bottom: 96px;
   }
