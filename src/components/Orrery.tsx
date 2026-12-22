@@ -88,6 +88,31 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
   const [hover, setHover] = useState<{ hit: Hit; x: number; y: number } | null>(null);
   const [zoomed, setZoomed] = useState<string | null>(null);
   const [thesisOpen, setThesisOpen] = useState(false);
+
+  // The browser's own Back button returns to the full map instead of leaving the site:
+  // opening a sector or the thesis adds one history entry, and going back closes it.
+  const pushedRef = useRef(false);
+  const open = zoomed != null || thesisOpen;
+  useEffect(() => {
+    if (compact) return;
+    if (open && !pushedRef.current) {
+      window.history.pushState({ ...(window.history.state || {}), orrery: true }, "");
+      pushedRef.current = true;
+    } else if (!open && pushedRef.current) {
+      pushedRef.current = false;
+      if (window.history.state && window.history.state.orrery) window.history.back();
+    }
+  }, [open, compact]);
+  useEffect(() => {
+    if (compact) return;
+    const onPop = () => {
+      pushedRef.current = false;
+      setZoomed(null);
+      setThesisOpen(false);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [compact]);
   const [extraHidden, setExtraHidden] = useState<string[]>([]);
 
   // Embedding pages (the desks) can hide a reader's own portfolio:
