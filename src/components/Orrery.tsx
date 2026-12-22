@@ -113,6 +113,15 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [compact]);
+  // The orbit cards further down the page open a sector on the map.
+  useEffect(() => {
+    const onZoom = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (sectors.some((s) => s.id === id)) { setThesisOpen(false); setZoomed(id); }
+    };
+    window.addEventListener("observatory:zoom", onZoom);
+    return () => window.removeEventListener("observatory:zoom", onZoom);
+  }, [sectors]);
   const [extraHidden, setExtraHidden] = useState<string[]>([]);
 
   // Embedding pages (the desks) can hide a reader's own portfolio:

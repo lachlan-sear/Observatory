@@ -1,6 +1,7 @@
+import OrbitCards from "@/components/OrbitCards";
 import Orrery from "@/components/Orrery";
 import CompanyTable from "@/components/CompanyTable";
-import { Deals, Editions, Exits, editionHref, Method, MoneyStrip, Orbits, ThisEdition, Where } from "@/components/Report";
+import { Deals, Exits, editionHref, Method, MoneyStrip, ThisEdition, Where } from "@/components/Report";
 import { getObservatory } from "@/lib/data";
 import { sectorStyles } from "@/lib/format";
 import { longDate, monthLong, nextMonday, usd } from "@/lib/format";
@@ -85,7 +86,6 @@ export default async function Page() {
           <div className="wrap split">
             <div className="split-head">
               <h2>What&apos;s changed</h2>
-              <p>Every company is checked each Monday and the changes are gathered by month, each line linked to the page that says so.</p>
             </div>
             <ThisEdition data={data} />
           </div>
@@ -95,9 +95,9 @@ export default async function Page() {
           <div className="wrap">
             <div className="split-head wide">
               <h2>The orbits</h2>
-              <p>Each orbit is a sector in the thesis file. A fund with a different thesis gets different planets.</p>
+              <p>Each orbit is a sector in the thesis file. Open one to see its companies on the map.</p>
             </div>
-            <Orbits companies={companies} sectors={thesis.sectors} />
+            <OrbitCards companies={companies} sectors={thesis.sectors} />
           </div>
         </section>
 
@@ -176,13 +176,7 @@ export default async function Page() {
               <p><a className="primary" href={ENGINE_URL}>thesis-agent on GitHub</a></p>
             </div>
           </div>
-          <div className="wrap split">
-            <div className="split-head">
-              <h3>Editions</h3>
-            </div>
-            <Editions data={data} />
-          </div>
-        </section>
+                  </section>
       </main>
 
       <footer className="foot">
