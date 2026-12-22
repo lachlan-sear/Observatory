@@ -1,4 +1,5 @@
 import OrbitCards from "@/components/OrbitCards";
+import Pager from "@/components/Pager";
 import Orrery from "@/components/Orrery";
 import CompanyTable from "@/components/CompanyTable";
 import { Deals, Exits, editionHref, Method, MoneyStrip, ThisEdition, Where } from "@/components/Report";
@@ -39,7 +40,7 @@ export default async function Page() {
       <a className="skip" href="#companies">Skip to the company list</a>
       <header className="topbar">
         <div className="wrap topbar-in">
-          <a className="wordmark" href="#top">The Observatory</a>
+          <a className="wordmark" href="#map">The Observatory</a>
           <nav aria-label="Sections">
             <a href="#edition">Latest</a>
             <a href="#orbits">Orbits</a>
@@ -53,8 +54,8 @@ export default async function Page() {
         </div>
       </header>
 
-      <main id="top">
-        <section className="hero">
+      <main id="top" className="pager">
+        <section className="hero" id="map" data-title="The map">
           <div className="wrap hero-grid">
             <div className="hero-a">
               <div className="theme-switch-mobile"><ThemeSwitch /></div>
@@ -82,7 +83,7 @@ export default async function Page() {
           </div>
         </section>
 
-        <section id="edition" className="band">
+        <section id="edition" className="band" data-title="What's changed">
           <div className="wrap split">
             <div className="split-head">
               <h2>What&apos;s changed</h2>
@@ -91,7 +92,7 @@ export default async function Page() {
           </div>
         </section>
 
-        <section id="orbits" className="band">
+        <section id="orbits" className="band" data-title="The orbits">
           <div className="wrap">
             <div className="split-head wide">
               <h2>The orbits</h2>
@@ -101,7 +102,7 @@ export default async function Page() {
           </div>
         </section>
 
-        <section id="capital" className="band">
+        <section id="capital" className="band" data-title="Capital and M&A">
           <div className="wrap split">
             <div className="split-head">
               <h2>Where the money sits</h2>
@@ -134,7 +135,7 @@ export default async function Page() {
           </div>
         </section>
 
-        <section id="companies" className="band">
+        <section id="companies" className="band" data-title="Every company">
           <div className="wrap">
             <div className="split-head wide">
               <h2>Every company</h2>
@@ -155,7 +156,7 @@ export default async function Page() {
           </div>
         </section>
 
-        <section id="method" className="band">
+        <section id="method" className="band" data-title="Method">
           <div className="wrap split">
             <div className="split-head">
               <h2>How it stays current</h2>
@@ -176,15 +177,16 @@ export default async function Page() {
               <p><a className="primary" href={ENGINE_URL}>thesis-agent on GitHub</a></p>
             </div>
           </div>
-                  </section>
+          <footer className="foot">
+            <div className="wrap foot-in">
+              <p>Built by <a href="https://www.linkedin.com/in/lachlan-sear-41b84b131/">Lachlan Sear</a>. Figures are public reports, linked at source; nothing here is investment advice.</p>
+              <ThemeSwitch />
+            </div>
+          </footer>
+        </section>
       </main>
+      <Pager names={["The map", "What's changed", "The orbits", "Capital and M&A", "Every company", "Method"]} />
 
-      <footer className="foot">
-        <div className="wrap foot-in">
-          <p>Built by <a href="https://www.linkedin.com/in/lachlan-sear-41b84b131/">Lachlan Sear</a>. Figures are public reports, linked at source; nothing here is investment advice.</p>
-          <ThemeSwitch />
-        </div>
-      </footer>
     </>
   );
 }

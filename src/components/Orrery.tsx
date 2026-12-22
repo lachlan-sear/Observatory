@@ -544,7 +544,14 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
               if (!labelFocus && !isHover && biggest && !narrow && k < 0.05 && t > 2.6 && (c.raisedUsdM || 0) > 0) {
                 ctx.font = `400 11px ${pal.label}`;
                 ctx.fillStyle = pal.ink2;
-                label(c.name, M.x, M.y + 4, M.x > P.x, mr + (pulsing.has(c.name.toLowerCase()) ? 12 : 5));
+                // Keep company names clear of the centre's own label ("The thesis / Click here").
+                const right = M.x > P.x;
+                const gapL = mr + (pulsing.has(c.name.toLowerCase()) ? 12 : 5);
+                const lw = ctx.measureText(c.name).width;
+                const x0 = right ? M.x + gapL : M.x - gapL - lw;
+                const sun = toScreen(cx, cy);
+                const clash = !!thesis && x0 < sun.x + 78 && x0 + lw > sun.x - 78 && M.y > sun.y + 18 && M.y < sun.y + 92;
+                if (!clash) label(c.name, M.x, M.y + 4, right, gapL);
               }
               if (labelFocus || (focus == null && isHover)) {
                 ctx.font = `500 ${labelFocus ? 12.5 : 12}px ${pal.label}`;
