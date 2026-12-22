@@ -159,7 +159,7 @@ export default async function Page() {
               <div className="radar">
                 <h3>On the radar</h3>
                 <p className="fine">The scout&apos;s shortlist from the latest run. {data.scout?.addThreshold
-                  ? `A find joins the map on its own only if the agent would track it and it scores ${data.scout.addThreshold} or more${data.scout.calibration ? `, the upper quartile of what ${data.scout.calibration.n} companies already on the map score on the same thin information` : ""}. These wait for a person.`
+                  ? `A find joins the map on its own when it scores ${data.scout.addThreshold} or more${data.scout.requireTrack ? " and the agent would itself track it" : ""}${data.scout.calibration ? `: the upper quartile of what ${data.scout.calibration.n} companies already on the map score on the same thin information` : ""}. At most two join each week; the rest wait for a person.`
                   : "These wait for a person."}</p>
                 <ul>
                   {data.candidates.slice(0, 8).map((c) => (
