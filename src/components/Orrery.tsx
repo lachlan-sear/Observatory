@@ -355,7 +355,7 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
           ctx.stroke();
           ctx.lineWidth = 1;
           ctx.globalAlpha = a * (1 - 0.6 * k);
-          hits.push({ kind: "sun", x: q.x, y: q.y, r: (narrow ? 26 : 40) * sc });
+          hits.push({ kind: "sun", x: q.x, y: q.y, r: (narrow ? 38 : 40) * sc });
         }
         if (!focus && !narrow) {
           const mission = pal.theme !== "paper";
