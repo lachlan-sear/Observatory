@@ -3,11 +3,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://observatory.lachlansear.com"),
-  title: "The Observatory · Permission to operate",
+  title: "The Observatory: Permission to operate",
   description:
     "A live map of the companies in an investment thesis, checked against source every week. Reference instance: Permission to operate — regulated vertical AI, defence, robotics and AI assurance.",
   openGraph: {
-    title: "Permission to operate · The Observatory",
+    title: "The Observatory: Permission to operate",
     description: "A thesis map that keeps itself current. Every change linked to the page that says so.",
     url: "https://observatory.lachlansear.com",
     siteName: "The Observatory",

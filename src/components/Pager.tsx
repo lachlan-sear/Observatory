@@ -14,6 +14,7 @@ export default function Pager({ names }: { names: string[] }) {
   const idxRef = useRef(0);
   const glideUntil = useRef(0);
   const glideTo = useRef<number | null>(null);
+  const ready = useRef(false);
 
   const main = () => document.querySelector<HTMLElement>("main.pager");
   const panels = () => Array.from(main()?.querySelectorAll<HTMLElement>(":scope > section") || []);
@@ -93,6 +94,13 @@ export default function Pager({ names }: { names: string[] }) {
       }
     };
 
+    // A link to a section (…/#calls) opens on that screen.
+    const fromHash = () => {
+      const i = panels().findIndex((p) => `#${p.id}` === window.location.hash);
+      if (i > 0 && mq.matches) { idxRef.current = i; setIdx(i); m.scrollTo({ left: i * m.clientWidth, behavior: "auto" }); }
+      ready.current = true;
+    };
+    fromHash();
     m.addEventListener("scroll", onScroll, { passive: true });
     m.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("resize", onResize);
@@ -110,7 +118,15 @@ export default function Pager({ names }: { names: string[] }) {
   // Mark the section you are on in the top navigation.
   useEffect(() => {
     const ps = panels();
-    ps.forEach((p, i) => { if (i === idx) p.setAttribute("data-here", ""); else p.removeAttribute("data-here"); });
+    ps.forEach((p, i) => {
+      if (i === idx) p.setAttribute("data-here", "");
+      else if (p.hasAttribute("data-here")) { p.removeAttribute("data-here"); p.setAttribute("data-seen", ""); }
+    });
+    // Keep the section in the address, so a copied link opens on the same screen.
+    if (ready.current && ps[idx] && window.matchMedia(WIDE).matches) {
+      const hash = idx === 0 ? "" : `#${ps[idx].id}`;
+      if (window.location.hash !== hash) window.history.replaceState(window.history.state, "", hash || window.location.pathname + window.location.search);
+    }
     document.querySelectorAll<HTMLAnchorElement>('.topbar nav a[href^="#"]').forEach((a) => {
       const t = document.getElementById(a.getAttribute("href")!.slice(1));
       if (t && ps[idx] === t) a.setAttribute("aria-current", "true");

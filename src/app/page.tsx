@@ -109,7 +109,6 @@ export default async function Page() {
           <div className="wrap">
             <div className="split-head wide">
               <h2>The orbits</h2>
-              <p>Each orbit is a sector in the thesis file. Open one to see its companies on the map.</p>
             </div>
             <OrbitCards companies={companies} sectors={thesis.sectors} />
           </div>
@@ -142,7 +141,6 @@ export default async function Page() {
           <div className="wrap split" id="deals">
             <div className="split-head">
               <h3>Acquisitions</h3>
-              <p>What the companies on the map are buying, each deal linked to its announcement.</p>
             </div>
             <Deals companies={companies} />
           </div>
@@ -152,15 +150,13 @@ export default async function Page() {
           <div className="wrap">
             <div className="split-head wide">
               <h2>Every company</h2>
-              <p>Sort any column. Open a row for the note, the investors and the sources.</p>
+              <p>Click a company to open its page.</p>
             </div>
             <CompanyTable companies={companies} sectors={thesis.sectors} />
             {data.candidates.length > 0 ? (
               <div className="radar">
                 <h3>On the radar</h3>
-                <p className="fine">The scout&apos;s shortlist from the latest run. {data.scout?.addThreshold
-                  ? `A find joins the map on its own when it scores ${data.scout.addThreshold} or more${data.scout.requireTrack ? " and the agent would itself track it" : ""}${data.scout.calibration ? `: the upper quartile of what ${data.scout.calibration.n} companies already on the map score on the same thin information` : ""}. At most two join each week; the rest wait for a person.`
-                  : "These wait for a person."}</p>
+                <p className="fine">The scout&apos;s shortlist from the latest run.{data.scout?.addThreshold ? ` A find scoring ${data.scout.addThreshold} or more joins the map; at most two a week.` : ""}</p>
                 <ul>
                   {data.candidates.slice(0, 8).map((c) => (
                     <li key={c.name}><strong>{c.name}</strong> {c.oneLiner.startsWith(`${c.name} is `) ? c.oneLiner.slice(c.name.length + 4).replace(/^an? /, (m) => m.charAt(0).toUpperCase() + m.slice(1)) : c.oneLiner} <span className="muted">Scored {c.score} of 10</span></li>

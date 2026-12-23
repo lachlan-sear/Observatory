@@ -191,9 +191,9 @@ code { font: 500 0.9em/1 ui-monospace, Menlo, monospace; background: var(--line-
   display: flex; flex-direction: column; min-height: 340px; padding: 18px 22px 20px; border-radius: 8px;
   color: #fff; text-decoration: none; position: relative; overflow: hidden;
   background: repeating-linear-gradient(90deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 5px), var(--bg);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.18s cubic-bezier(0.23, 1, 0.32, 1);
 }
-.ocard:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -18px rgba(15,27,45,0.55); }
+@media (hover: hover) and (pointer: fine) { .ocard:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -18px rgba(15,27,45,0.55); } }
 .ocard:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .ocard-top { display: flex; justify-content: space-between; font: 400 13px/1 ui-monospace, "SF Mono", Menlo, monospace; opacity: 0.8; letter-spacing: 0.02em; }
 .oc-glyph { width: 100%; max-width: 300px; margin: 18px auto 14px; flex: 1; min-height: 120px; color: #fff; }
@@ -267,14 +267,13 @@ thead th .sort { display: inline-block; width: 12px; margin-left: 4px; color: va
 tbody td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
 tbody tr:hover td { background: rgba(255,255,255,0.5); }
 td.co { min-width: 260px; }
-td.co > button { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; }
-td.co > button:focus-visible { outline: 2px solid var(--teal); }
+td.co > a { display: inline-flex; align-items: baseline; text-decoration: none; color: inherit !important; }
+td.co > a:focus-visible { outline: 2px solid var(--teal); }
+tr.row-link { cursor: pointer; }
+td.go { color: var(--muted); text-align: right; padding-right: 4px; width: 28px; }
+tr.row-link:hover td.go { color: var(--ink); }
 .co-name { font: 500 17px/1.3 var(--serif); }
 .co-desc { display: block; color: var(--ink-2); font-size: 13.5px; margin: 2px 0 0 16px; max-width: 30rem; }
-.co-more { margin: 10px 0 2px 16px; font-size: 13.5px; max-width: 34rem; }
-.co-more p { margin: 0 0 6px; }
-.co-more .lbl { color: var(--muted); margin-right: 4px; }
-.co-more a { margin-right: 10px; color: var(--ink-2); }
 .num { text-align: right; white-space: nowrap; }
 th.num button { padding-right: 12px; text-align: right; }
 .empty { color: var(--muted); padding: 28px 0; }
@@ -444,10 +443,10 @@ body { transition: background-color 2s cubic-bezier(0.16, 1, 0.3, 1), color 2s c
 :is([data-theme="deepspace"], [data-theme="discovery"]) .money .tick { font: 400 14px var(--mono); }
 :is([data-theme="deepspace"], [data-theme="discovery"]) .money .row-label { font: 400 15px var(--display); letter-spacing: 0.14em; text-transform: uppercase; }
 :is([data-theme="deepspace"], [data-theme="discovery"]) .money .dot-label { font-family: var(--sans); }
-:is([data-theme="deepspace"], [data-theme="discovery"]) td.hide-m:last-child { font-family: var(--mono); font-size: 13px; }
+:is([data-theme="deepspace"], [data-theme="discovery"]) td.hide-m:nth-last-child(2) { font-family: var(--mono); font-size: 13px; }
 
 /* Links and selection in hologram; focus in the gargantua ring (ink by day). */
-:is([data-theme="deepspace"], [data-theme="discovery"]) :is(.ch-meta a, .co-more a, .ex-meta a, .fine a, .foot a, td a) { color: var(--teal); text-decoration-color: currentColor; }
+:is([data-theme="deepspace"], [data-theme="discovery"]) :is(.ch-meta a, .ex-meta a, .fine a, .foot a, td a) { color: var(--teal); text-decoration-color: currentColor; }
 :is([data-theme="deepspace"], [data-theme="discovery"]) :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 :is([data-theme="deepspace"], [data-theme="discovery"]) .kind-round { color: var(--teal); }
 :is([data-theme="deepspace"], [data-theme="discovery"]) .k-pulse { border-color: var(--teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 22%, transparent); }
@@ -542,11 +541,12 @@ body { transition: background-color 2s cubic-bezier(0.16, 1, 0.3, 1), color 2s c
 
 /* ---- Company pages ---- */
 .cpage { padding: 44px 0 96px; }
-.cp-kicker { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); margin: 0 0 14px; }
+.cp-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; font-size: 14px; color: var(--ink-2); margin: 0 0 14px; }
 .cp-kicker .dot { width: 9px; height: 9px; border-radius: 50%; }
+.cp-orbit { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 500; }
 .cpage h1 { font: 400 clamp(40px, 5.2vw, 72px)/1 var(--serif); letter-spacing: -0.02em; margin: 0 0 16px; }
-.cpage .belief { max-width: 60rem; text-wrap: pretty; }
-.cp-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 26px 0 40px; border-top: 3px solid var(--oc); border-bottom: 1px solid var(--line); }
+.cpage .belief { text-wrap: pretty; }
+.cp-facts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; margin: 26px 0 40px; border-top: 3px solid var(--oc); border-bottom: 1px solid var(--line); }
 .cp-facts > div { padding: 14px 18px 16px 0; }
 .cp-facts > div + div { padding-left: 18px; border-left: 1px solid var(--line); }
 .cp-facts dt { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
@@ -579,22 +579,20 @@ body { transition: background-color 2s cubic-bezier(0.16, 1, 0.3, 1), color 2s c
 .co-page { font-weight: 500; }
 @media (max-width: 900px) {
   .cp-grid { grid-template-columns: 1fr; gap: 28px; }
-  .cp-facts { grid-template-columns: 1fr 1fr; }
+  .cp-facts { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
   .cp-facts > div:nth-child(3) { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
   .cp-facts > div:nth-child(4) { border-top: 1px solid var(--line); }
 }
 
-/* ---- Motion: each screen settles in as it arrives ---- */
+/* ---- Motion. The sideways glide is the transition between screens; nothing else moves with it.
+   The first time a screen of cards is reached they rise once, 40ms apart; after that they are just there. ---- */
 @media (min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
-  main.pager > section > .wrap { transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  main.pager > section:not([data-here]) > .wrap { opacity: 0.35; transform: translateX(28px); }
-  main.pager > section[data-here] .ocard, main.pager > section[data-here] .call { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  main.pager > section[data-here] :is(.ocard, .call):nth-child(2) { animation-delay: 0.05s; }
-  main.pager > section[data-here] :is(.ocard, .call):nth-child(3) { animation-delay: 0.1s; }
-  main.pager > section[data-here] :is(.ocard, .call):nth-child(4) { animation-delay: 0.15s; }
-  main.pager > section[data-here] :is(.ocard, .call):nth-child(5) { animation-delay: 0.2s; }
-  main.pager > section[data-here] :is(.ocard, .call):nth-child(6) { animation-delay: 0.25s; }
-  main.pager > section[data-here] :is(.ocard, .call):nth-child(7) { animation-delay: 0.3s; }
-  .dock button { transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+  main.pager > section[data-here]:not([data-seen]) :is(.ocard, .call) { animation: rise 0.24s cubic-bezier(0.23, 1, 0.32, 1) both; }
+  main.pager > section[data-here]:not([data-seen]) :is(.ocard, .call):nth-child(2) { animation-delay: 0.04s; }
+  main.pager > section[data-here]:not([data-seen]) :is(.ocard, .call):nth-child(3) { animation-delay: 0.08s; }
+  main.pager > section[data-here]:not([data-seen]) :is(.ocard, .call):nth-child(4) { animation-delay: 0.12s; }
+  main.pager > section[data-here]:not([data-seen]) :is(.ocard, .call):nth-child(5) { animation-delay: 0.16s; }
+  main.pager > section[data-here]:not([data-seen]) :is(.ocard, .call):nth-child(6) { animation-delay: 0.2s; }
+  main.pager > section[data-here]:not([data-seen]) :is(.ocard, .call):nth-child(7) { animation-delay: 0.24s; }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }

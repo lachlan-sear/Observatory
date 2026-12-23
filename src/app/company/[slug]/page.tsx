@@ -20,8 +20,13 @@ async function load(s: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug: s } = await params;
   const { company } = await load(s);
-  if (!company) return { title: "Not on the map · The Observatory" };
-  return { title: `${company.name} · The Observatory`, description: company.description };
+  if (!company) return { title: "Not on the map" };
+  const title = `${company.name} on The Observatory`;
+  return {
+    title, description: company.description,
+    alternates: { canonical: `/company/${s}` },
+    openGraph: { title, description: company.description, url: `/company/${s}`, type: "article" },
+  };
 }
 
 const MOAT: Record<string, string> = {
@@ -39,6 +44,8 @@ export default async function CompanyPage({ params }: Props) {
   const peers = data.companies.filter((x) => x.sector === c.sector && x.name !== c.name && x.status !== "exited")
     .sort((a, b) => (b.raisedUsdM || 0) - (a.raisedUsdM || 0)).slice(0, 6);
   const exited = c.status === "exited";
+  // Each fact once: when the note already gives the round, the strip leaves it out; its source is in the list below.
+  const roundInNote = !exited && !!c.note && !!c.lastRound?.amount && c.note.includes(c.lastRound.amount);
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: sectorStyles(data.thesis.sectors) }} />
@@ -56,10 +63,9 @@ export default async function CompanyPage({ params }: Props) {
       <main className="cpage" style={{ ["--oc" as string]: exited ? "var(--brass)" : sectorVar(c.sector) }}>
         <div className="wrap">
           <p className="cp-kicker">
-            <span className="dot" style={{ background: "var(--oc)" }} aria-hidden />
-            {sector?.name || c.sector}
-            {c.geo && <> · {c.geo}</>}
-            {c.founded && <> · Founded {c.founded}</>}
+            <span className="cp-orbit"><span className="dot" style={{ background: "var(--oc)" }} aria-hidden />{sector?.name || c.sector}</span>
+            {c.geo && <span>{c.geo}</span>}
+            {c.founded && <span>Founded {c.founded}</span>}
           </p>
           <h1>{c.name}</h1>
           <p className="belief">{c.description}</p>
@@ -67,6 +73,7 @@ export default async function CompanyPage({ params }: Props) {
           <dl className="cp-facts">
             <div><dt>Stage</dt><dd>{exited ? (c.exit?.state === "announced" ? "Being acquired" : "Acquired") : c.stage || "Not yet checked"}</dd></div>
             <div><dt>Raised</dt><dd>{c.raised ? raisedLabel(c) : "Undisclosed"}</dd></div>
+            {!roundInNote && (
             <div>
               <dt>{exited ? "Exit" : "Last round"}</dt>
               <dd>
@@ -77,6 +84,7 @@ export default async function CompanyPage({ params }: Props) {
                 ) : "None on record"}
               </dd>
             </div>
+            )}
             <div><dt>Last checked</dt><dd>{c.verifiedBy === "pending" ? "Pending its first check" : longDate(c.lastVerified)}</dd></div>
           </dl>
 
@@ -84,7 +92,7 @@ export default async function CompanyPage({ params }: Props) {
             <section className="cp-main">
               <h2>On the record</h2>
               {c.note && <p className="cp-note">{c.note}</p>}
-              {c.investors?.length > 0 && <p><span className="lbl">Investors</span> {c.investors.join(", ")}</p>}
+              {c.investors?.length > 0 && !c.investors.every((i) => (c.note || "").includes(i)) && <p><span className="lbl">Investors</span> {c.investors.join(", ")}</p>}
               {c.status !== "tracking" && !exited && <p><span className="lbl">Status</span> {STATUS_LABEL[c.status]}</p>}
               {(c.acquisitions?.length ?? 0) > 0 && (
                 <>

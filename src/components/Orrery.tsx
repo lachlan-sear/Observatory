@@ -378,9 +378,9 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
           ctx.stroke();
         }
         if (thesis && !focus) {
-          // A slow ring breathing out from the centre: the one thing on the map that asks to be pressed.
+          // A still ring around the centre marks it as the one thing on the map to press.
           const base = (pal.theme !== "paper" ? 30 : 20) * sc * (narrow ? 0.75 : 1);
-          const ph = reduce ? 0.35 : (t * 0.45) % 1;
+          const ph = 0.35;
           ctx.globalAlpha = a * (1 - ph) * 0.5;
           ctx.strokeStyle = pal.theme !== "paper" ? pal.gargantua : pal.ink;
           ctx.lineWidth = 1.2;

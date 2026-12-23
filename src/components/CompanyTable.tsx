@@ -1,9 +1,11 @@
 "use client";
-import { slug } from "@/lib/slug";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { slug } from "@/lib/slug";
 import type { Company, Sector } from "@/lib/types";
-import { domain, month, raisedLabel, sectorVar, shortDate, STATUS_LABEL } from "@/lib/format";
+import { month, raisedLabel, sectorVar, shortDate } from "@/lib/format";
 
 type Key = "name" | "sector" | "stage" | "raised" | "last" | "geo" | "checked";
 const STAGE_ORDER = ["Pre-Seed", "Seed", "Series A", "Series B", "Series C", "Series D", "Series E", "Series F",
@@ -16,7 +18,7 @@ export default function CompanyTable({ companies, sectors, hidden = NONE }: { co
   const [sector, setSector] = useState<string>("all");
   const [sort, setSort] = useState<{ key: Key; dir: 1 | -1 }>({ key: "raised", dir: -1 });
   const [extraHidden, setExtraHidden] = useState<string[]>([]);
-  const [open, setOpen] = useState<number | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -88,6 +90,7 @@ export default function CompanyTable({ companies, sectors, hidden = NONE }: { co
               {th("last", "Latest event", "hide-s")}
               {th("geo", "Based in", "hide-m")}
               {th("checked", "Checked", "hide-m")}
+              <th aria-hidden />
             </tr>
           </thead>
           <tbody>
@@ -97,31 +100,15 @@ export default function CompanyTable({ companies, sectors, hidden = NONE }: { co
                 : c.lastRound?.amount
                 ? { text: `${c.lastRound.amount}${c.lastRound.round ? ` ${c.lastRound.round}` : ""}`, date: c.lastRound.date, src: c.lastRound.source }
                 : null;
-              const isOpen = open === c.id;
+              const href = `/company/${slug(c.name)}`;
               return (
-                <tr key={c.id} className={isOpen ? "open" : ""}>
+                <tr key={c.id} className="row-link" onClick={(e) => { if (!(e.target as HTMLElement).closest("a")) router.push(href); }}>
                   <td className="co">
-                    <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : c.id)}>
+                    <Link href={href}>
                       <span className="dot" style={{ background: c.status === "exited" ? "var(--brass)" : sectorVar(c.sector) }} aria-hidden />
                       <span className="co-name">{c.name}</span>
-                    </button>
+                    </Link>
                     <span className="co-desc">{c.description}</span>
-                    {isOpen && (
-                      <div className="co-more">
-                        {c.note && <p>{c.note}</p>}
-                        {c.investors?.length > 0 && <p><span className="lbl">Investors</span> {c.investors.join(", ")}</p>}
-                        {c.aliases && c.aliases.length > 0 && <p><span className="lbl">Also known as</span> {c.aliases.join(", ")}</p>}
-                        {c.status !== "tracking" && <p><span className="lbl">Status</span> {c.status === "exited" && c.exit?.state === "announced" ? "Being acquired" : STATUS_LABEL[c.status]}</p>}
-                        <p><a className="co-page" href={`/company/${slug(c.name)}`}>Open {c.name}&apos;s page <span aria-hidden>&rarr;</span></a></p>
-                        <p>
-                          {c.website && <a href={c.website} target="_blank" rel="noreferrer">{domain(c.website)}</a>}
-                          {c.writeUp && <> <a href={c.writeUp} target="_blank" rel="noreferrer">My write-up</a></>}
-                          {c.sources?.slice(0, 3).map((u) => (
-                            <span key={u}> <a href={u} target="_blank" rel="noreferrer">Source: {domain(u)}</a></span>
-                          ))}
-                        </p>
-                      </div>
-                    )}
                   </td>
                   <td className="hide-s">{sectors.find((s) => s.id === c.sector)?.short}</td>
                   <td>{c.stage || <span className="muted">Not yet checked</span>}</td>
@@ -136,11 +123,12 @@ export default function CompanyTable({ companies, sectors, hidden = NONE }: { co
                   </td>
                   <td className="hide-m">{c.geo}</td>
                   <td className="hide-m">{c.verifiedBy === "pending" ? <span className="muted">Pending</span> : shortDate(c.lastVerified)}</td>
+                  <td className="go" aria-hidden>&rarr;</td>
                 </tr>
               );
             })}
             {rows.length === 0 && (
-              <tr><td colSpan={7} className="empty">No companies match. Clear the search or pick another orbit.</td></tr>
+              <tr><td colSpan={8} className="empty">No companies match. Clear the search or pick another orbit.</td></tr>
             )}
           </tbody>
         </table>
