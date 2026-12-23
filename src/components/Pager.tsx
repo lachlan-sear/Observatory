@@ -110,6 +110,7 @@ export default function Pager({ names }: { names: string[] }) {
   // Mark the section you are on in the top navigation.
   useEffect(() => {
     const ps = panels();
+    ps.forEach((p, i) => { if (i === idx) p.setAttribute("data-here", ""); else p.removeAttribute("data-here"); });
     document.querySelectorAll<HTMLAnchorElement>('.topbar nav a[href^="#"]').forEach((a) => {
       const t = document.getElementById(a.getAttribute("href")!.slice(1));
       if (t && ps[idx] === t) a.setAttribute("aria-current", "true");

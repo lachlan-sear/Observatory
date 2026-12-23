@@ -1,4 +1,5 @@
 "use client";
+import { slug } from "@/lib/slug";
 
 import { useEffect, useMemo, useState } from "react";
 import type { Company, Sector } from "@/lib/types";
@@ -111,6 +112,7 @@ export default function CompanyTable({ companies, sectors, hidden = NONE }: { co
                         {c.investors?.length > 0 && <p><span className="lbl">Investors</span> {c.investors.join(", ")}</p>}
                         {c.aliases && c.aliases.length > 0 && <p><span className="lbl">Also known as</span> {c.aliases.join(", ")}</p>}
                         {c.status !== "tracking" && <p><span className="lbl">Status</span> {c.status === "exited" && c.exit?.state === "announced" ? "Being acquired" : STATUS_LABEL[c.status]}</p>}
+                        <p><a className="co-page" href={`/company/${slug(c.name)}`}>Open {c.name}&apos;s page <span aria-hidden>&rarr;</span></a></p>
                         <p>
                           {c.website && <a href={c.website} target="_blank" rel="noreferrer">{domain(c.website)}</a>}
                           {c.writeUp && <> <a href={c.writeUp} target="_blank" rel="noreferrer">My write-up</a></>}

@@ -59,6 +59,11 @@ export type ObservatoryData = {
   companies: Company[];
   candidates: Candidate[];
   heldForReview: number;
+  /** Reviewed mini-memos, keyed by company slug. */
+  memos?: Record<string, Memo>;
+  /** Memos written by a person: listed, not reproduced. */
+  writtenMemos?: Record<string, { date: string; title: string; availability: string }>;
+  contact?: { linkedin?: string; email?: string };
   /** Dated calls and how each has played out. Absent in files published before 22 Dec 2026. */
   calls?: Call[];
   /** The bar a scout find must clear to join the map on its own, and the calibration it rests on. */
@@ -81,4 +86,16 @@ export type Call = {
   status: "open" | "early support" | "played out" | "wrong";
   outcome: { date: string; text: string; source: string | null } | null;
   caveat: string;
+};
+
+export type Memo = {
+  company: string;
+  date: string;
+  permission: string;
+  fit: string;
+  moat: string;
+  mustBeTrue: string[];
+  questions: string[];
+  acquirers: string;
+  scores?: Record<string, number | null>;
 };

@@ -538,3 +538,63 @@ body { transition: background-color 2s cubic-bezier(0.16, 1, 0.3, 1), color 2s c
   .dock-count { font: 400 13px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); padding: 0 10px; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { main.pager > section { scroll-behavior: auto; } }
+
+
+/* ---- Company pages ---- */
+.cpage { padding: 44px 0 96px; }
+.cp-kicker { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); margin: 0 0 14px; }
+.cp-kicker .dot { width: 9px; height: 9px; border-radius: 50%; }
+.cpage h1 { font: 400 clamp(40px, 5.2vw, 72px)/1 var(--serif); letter-spacing: -0.02em; margin: 0 0 16px; }
+.cpage .belief { max-width: 60rem; text-wrap: pretty; }
+.cp-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 26px 0 40px; border-top: 3px solid var(--oc); border-bottom: 1px solid var(--line); }
+.cp-facts > div { padding: 14px 18px 16px 0; }
+.cp-facts > div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+.cp-facts dt { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.cp-facts dd { margin: 0; font: 400 19px/1.3 var(--serif); }
+.cp-facts dd a { font: 400 13.5px/1 var(--sans); color: var(--ink-2); white-space: nowrap; }
+.cp-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.cpage h2 { font: 400 30px/1.1 var(--serif); letter-spacing: -0.01em; margin: 0 0 14px; }
+.cpage h3 { font: 500 14px/1.2 var(--sans); color: var(--muted); margin: 28px 0 4px; }
+.cp-note { font: 400 19px/1.5 var(--serif); margin: 0 0 14px; }
+.cp-main p { margin: 0 0 10px; }
+.cp-sources { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14.5px; }
+.cp-sources span { color: var(--muted); font-size: 13px; }
+.cp-memo { border: 1px solid var(--line); border-radius: 8px; padding: 22px 24px 24px; background: var(--surface); }
+.cp-written { margin: 0 0 14px; font-size: 15.5px; line-height: 1.5; }
+.req-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--ink);
+  background: var(--ink); color: var(--paper); font: 500 14.5px/1 var(--sans); cursor: pointer; text-decoration: none; }
+.req-btn:hover { opacity: 0.88; color: var(--paper); }
+.req-how { margin-top: 12px; font-size: 14.5px; }
+.req-how p { margin: 0 0 6px; }
+.req-line { font: 400 14px/1.4 ui-monospace, "SF Mono", Menlo, monospace; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; user-select: all; }
+.mini { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.mini-k { font: 500 13px/1 var(--sans); color: var(--muted); margin: 0 0 8px; }
+.mini-by { font-size: 13.5px; line-height: 1.5; color: var(--muted); margin: 0 0 6px; }
+.mini h4 { font: 500 13px/1.2 var(--sans); color: var(--muted); margin: 18px 0 5px; }
+.mini p, .mini li { font-size: 15.5px; line-height: 1.55; margin: 0; }
+.mini ul { margin: 0; padding-left: 18px; }
+.mini li + li { margin-top: 4px; }
+.mini .mini-moat { margin-top: 12px; }
+.cp-peers { margin: 44px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; }
+.co-page { font-weight: 500; }
+@media (max-width: 900px) {
+  .cp-grid { grid-template-columns: 1fr; gap: 28px; }
+  .cp-facts { grid-template-columns: 1fr 1fr; }
+  .cp-facts > div:nth-child(3) { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+  .cp-facts > div:nth-child(4) { border-top: 1px solid var(--line); }
+}
+
+/* ---- Motion: each screen settles in as it arrives ---- */
+@media (min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  main.pager > section > .wrap { transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  main.pager > section:not([data-here]) > .wrap { opacity: 0.35; transform: translateX(28px); }
+  main.pager > section[data-here] .ocard, main.pager > section[data-here] .call { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  main.pager > section[data-here] :is(.ocard, .call):nth-child(2) { animation-delay: 0.05s; }
+  main.pager > section[data-here] :is(.ocard, .call):nth-child(3) { animation-delay: 0.1s; }
+  main.pager > section[data-here] :is(.ocard, .call):nth-child(4) { animation-delay: 0.15s; }
+  main.pager > section[data-here] :is(.ocard, .call):nth-child(5) { animation-delay: 0.2s; }
+  main.pager > section[data-here] :is(.ocard, .call):nth-child(6) { animation-delay: 0.25s; }
+  main.pager > section[data-here] :is(.ocard, .call):nth-child(7) { animation-delay: 0.3s; }
+  .dock button { transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
