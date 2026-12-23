@@ -88,6 +88,7 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
   const [hover, setHover] = useState<{ hit: Hit; x: number; y: number } | null>(null);
   const [zoomed, setZoomed] = useState<string | null>(null);
   const [thesisOpen, setThesisOpen] = useState(false);
+  const nameSide = useRef<Record<string, number>>({});
 
   // The browser's own Back button returns to the full map instead of leaving the site:
   // opening a sector or the thesis adds one history entry, and going back closes it.
@@ -189,7 +190,11 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
 
     const n = sectors.length;
     const bySector = sectors.map((s) => live.filter((c) => c.sector === s.id));
-    const phase0 = sectors.map((_, i) => -Math.PI / 2 + i * (Math.PI * 2 * 0.618) + 0.6);
+    // Evenly spaced bearings, handed out so neighbouring orbits sit well apart: with seven, every third one.
+    const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+    const count = Math.max(1, sectors.length);
+    const hop = [0, 1, -1, 2, -2, 3].map((d) => Math.round(count * 0.382) + d).find((h) => h > 0 && gcd(h, count) === 1) ?? 1;
+    const phase0 = sectors.map((_, i) => -0.6 + ((i * hop) % count) * ((Math.PI * 2) / count));
     const exitHome = new Map(exits.map((c, i) => [c.name, (i / Math.max(1, exits.length)) * Math.PI * 2 + 2.2]));
 
     let raf = 0;
@@ -229,11 +234,30 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
       raf = requestAnimationFrame(frame);
     }
 
+    // Text with a rim of the page colour, so a line or a dot behind it never cuts through the letters.
+    function halo(text: string, x: number, y: number) {
+      if (!ctx) return;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = pal.paper;
+      ctx.lineWidth = 3;
+      ctx.strokeText(text, x, y);
+      ctx.lineWidth = 1;
+      ctx.fillText(text, x, y);
+    }
+
     // Draw text on the side that keeps it inside the plate.
-    function label(text: string, x: number, y: number, preferRight: boolean, gap: number) {
+    // Given the boxes already drawn, a name that would land on one steps up or down until it is clear.
+    function label(text: string, x: number, y: number, preferRight: boolean, gap: number, placed?: [number, number, number, number][]) {
       if (!ctx) return;
       const w = ctx.measureText(text).width;
       const right = preferRight ? x + gap + w <= W - 4 : !(x - gap - w >= 4);
+      if (placed) {
+        const x0 = right ? x + gap : x - gap - w;
+        const free = (yy: number) => placed.every((b) => x0 > b[2] + 4 || x0 + w < b[0] - 4 || yy - 11 > b[3] || yy + 4 < b[1]);
+        const step = [0, 7, -7, 14, -14, 21, -21, 28, -28].find((d) => free(y + d)) ?? 0;
+        y += step;
+        placed.push([x0, y - 11, x0 + w, y + 4]);
+      }
       ctx.textAlign = right ? "left" : "right";
       ctx.fillText(text, right ? x + gap : x - gap, y);
     }
@@ -253,19 +277,22 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
       }
 
       const narrow = W < 600;
-      const TILT = narrow ? 0.8 : 0.56;   // nearer top-down on phones, where width is scarce
+      // On phones width is scarce and height is not: look straight down, and sit below the orbit buttons.
+      const tall = narrow && !compact;
+      const TILT = tall ? 1 : narrow ? 0.8 : 0.56;
+      const topPad = 152, footPad = 30;
       const sizeK = narrow ? 0.78 : 1;
       const cx = W / 2;
-      const cy = H / 2 + (compact ? 0 : H * 0.02);
-      const maxRx = Math.min(W * (narrow ? 0.45 : 0.485), (H * 0.43) / TILT);
+      const maxRx = tall ? Math.min(W * 0.47, (H - topPad - footPad) / 2) : Math.min(W * (narrow ? 0.45 : 0.485), (H * 0.43) / TILT);
+      const cy = tall ? topPad + (H - topPad - footPad) / 2 : H / 2 + (compact ? 0 : H * 0.02);
       const rxOf = (i: number) => maxRx * (n === 1 ? 0.55 : 0.32 + (0.82 - 0.32) * (i / (n - 1)));
       const exitRx = maxRx * 0.985;
 
       // Planet positions (needed before the camera so we can centre a zoomed planet).
       const planets = sectors.map((s, i) => {
         const rx = rxOf(i);
-        const speed = 0.055 / Math.pow(i + 1, 0.8);
-        const th = phase0[i] + orbitTime * speed;
+        // Every orbit turns at the same slow rate, so the arrangement holds and two orbits never pile up.
+        const th = phase0[i] + orbitTime * 0.018;
         return { s, i, rx, th, x: cx + rx * Math.cos(th), y: cy + rx * TILT * Math.sin(th), depth: Math.sin(th) };
       });
 
@@ -324,7 +351,7 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
           ctx.stroke();
           ctx.restore();
           ctx.globalAlpha = 1;
-          if (p >= 1 && !focus) {
+          if (p >= 1 && !focus && !narrow) {
             const q = toScreen(cx + exitRx * Math.cos(-0.55), cy + exitRx * TILT * Math.sin(-0.55));
             ctx.font = `500 12px ${pal.label}`;
             ctx.fillStyle = pal.brass;
@@ -391,50 +418,13 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
           ctx.globalAlpha = a * (1 - 0.6 * k);
           hits.push({ kind: "sun", x: q.x, y: q.y, r: (narrow ? 38 : 40) * sc });
         }
-        if (!focus && !narrow) {
-          const mission = pal.theme !== "paper";
-          ctx.font = mission ? `400 ${compact ? 12 : thesis ? 14 : 13}px ${pal.title}` : `400 ${compact ? 14 : thesis ? 19 : 16}px ${pal.title}`;
-          if (mission && "letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0.32em";
-          ctx.fillStyle = pal.ink;
-          ctx.textAlign = "center";
-          const ty = q.y + (thesis ? (mission ? 62 : 48) : mission ? 44 : 34);
-          const name = thesis ? "The thesis" : thesisName;
-          ctx.fillText(pal.titleCase(name), q.x, ty);
-          const tw = ctx.measureText(pal.titleCase(name)).width - (mission ? 4 : 0);
-          if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
-          if (thesis) {
-            // Underlined like a link, with the instruction beneath: the centre is the way in to the argument.
-            const on = hoverRef.current === "\u2609";
-            ctx.strokeStyle = pal.ink;
-            ctx.lineWidth = on ? 1.6 : 1;
-            ctx.beginPath();
-            ctx.moveTo(q.x - tw / 2, ty + 5);
-            ctx.lineTo(q.x + tw / 2, ty + 5);
-            ctx.stroke();
-            ctx.lineWidth = 1;
-            ctx.font = `500 12px ${pal.label}`;
-            ctx.fillStyle = pal.ink2;
-            ctx.fillText("Click here", q.x, ty + 23);
-            hits.push({ kind: "sun", x: q.x, y: ty + 6, r: Math.max(34, tw / 2 + 8) });
-          }
-        } else if (!focus && narrow && thesis) {
-          ctx.font = `500 12px ${pal.label}`;
-          ctx.fillStyle = pal.ink;
-          ctx.textAlign = "center";
-          ctx.fillText("The thesis", q.x, q.y + 31);
-          const tw = ctx.measureText("The thesis").width;
-          ctx.strokeStyle = pal.ink;
-          ctx.beginPath();
-          ctx.moveTo(q.x - tw / 2, q.y + 34.5);
-          ctx.lineTo(q.x + tw / 2, q.y + 34.5);
-          ctx.stroke();
-        }
         ctx.globalAlpha = 1;
       }
 
       // ---- Collect drawables, sort back-to-front by depth ----
       type D = { depth: number; draw: () => void };
       const queue: D[] = [];
+      const names: { text: string; x: number; y: number; right: boolean; gap: number }[] = [];
 
       planets.forEach((pl) => {
         const color = col(pl.s.id);
@@ -476,18 +466,12 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
             ctx.stroke();
             // label
             const labelFocus = !!focus && focus.i === pl.i && k > 0.5;
-            if (!labelFocus) {
-              ctx.globalAlpha = dim * appear;
-              ctx.font = `500 ${compact ? 11.5 : 12.5}px ${pal.label}`;
-              ctx.fillStyle = pal.ink2;
-              ctx.textAlign = "center";
-              ctx.fillText(`${pl.s.short || pl.s.name}  ${moons.length}`, P.x, P.y - localR * 0.7 * scale - 10);
-            }
             // moons
+            const named: [number, number, number, number][] = [];
             moons.forEach((c, j) => {
               const ma = moonsIn(pl.i, j);
               if (ma <= 0) return;
-              const phi = (j / moons.length) * Math.PI * 2 + orbitTime * (0.16 - 0.006 * j) + pl.i;
+              const phi = (j / moons.length) * Math.PI * 2 + orbitTime * 0.12 + pl.i;
               const mx = pl.x + localR * Math.cos(phi);
               const my = pl.y + localR * 0.7 * Math.sin(phi);
               const M = toScreen(mx, my);
@@ -542,21 +526,12 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
               const rank = moons.filter((m) => (m.raisedUsdM || 0) > (c.raisedUsdM || 0)).length;
               const biggest = rank < (W >= 1000 && !compact ? 2 : 1);
               if (!labelFocus && !isHover && biggest && !narrow && k < 0.05 && t > 2.6 && (c.raisedUsdM || 0) > 0) {
-                ctx.font = `400 11px ${pal.label}`;
-                ctx.fillStyle = pal.ink2;
-                // Keep company names clear of the centre's own label ("The thesis / Click here").
-                const right = M.x > P.x;
-                const gapL = mr + (pulsing.has(c.name.toLowerCase()) ? 12 : 5);
-                const lw = ctx.measureText(c.name).width;
-                const x0 = right ? M.x + gapL : M.x - gapL - lw;
-                const sun = toScreen(cx, cy);
-                const clash = !!thesis && x0 < sun.x + 78 && x0 + lw > sun.x - 78 && M.y > sun.y + 18 && M.y < sun.y + 92;
-                if (!clash) label(c.name, M.x, M.y + 4, right, gapL);
+                names.push({ text: c.name, x: M.x, y: M.y + 4, right: M.x > P.x, gap: mr + (pulsing.has(c.name.toLowerCase()) ? 12 : 5) });
               }
               if (labelFocus || (focus == null && isHover)) {
                 ctx.font = `500 ${labelFocus ? 12.5 : 12}px ${pal.label}`;
                 ctx.fillStyle = pal.ink;
-                label(c.name, M.x, M.y + 4, M.x > P.x, mr + 6);
+                label(c.name, M.x, M.y + 4, M.x > P.x, mr + 6, labelFocus ? named : undefined);
               }
               hits.push({ kind: "moon", x: M.x, y: M.y, r: Math.max(mr, 4) + 5, company: c, sector: pl.s });
               ctx.globalAlpha = 1;
@@ -644,6 +619,112 @@ export default function Orrery({ sectors, companies, changes, thesisName, belief
       });
 
       queue.sort((a, b) => a.depth - b.depth).forEach((d) => d.draw());
+
+      // ---- Orbit names ----
+      // Drawn last, each on whichever side of its orbit is clear of the other names, the centre and the
+      // other orbits. A name keeps its side until another is clearly better, so it never flickers.
+      if (k < 0.5) {
+        type Box = [number, number, number, number];
+        const hit = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+        const sun = toScreen(cx, cy);
+        const wide = !narrow && !!thesis;
+        const taken: Box[] = [wide ? [sun.x - 72, sun.y - 20, sun.x + 72, sun.y + (pal.theme !== "paper" ? 92 : 78)] : [sun.x - 38, sun.y - 16, sun.x + 38, sun.y + 40]];
+        const bodies = planets.map((pl) => {
+          const P = toScreen(pl.x, pl.y);
+          const R = (17 + bySector[pl.i].length * 2.9) * (0.86 + 0.14 * ((pl.depth + 1) / 2)) * sizeK * scale;
+          return { P, rx: R + 4, ry: R * 0.7 + 4 };
+        });
+        ctx.font = `500 ${narrow ? 12 : compact ? 11.5 : 12.5}px ${pal.label}`;
+        ctx.textAlign = "left";
+        planets.map((pl) => pl.i).sort((a, b) => bySector[b].length - bySector[a].length).forEach((i) => {
+          const pl = planets[i], { P, rx, ry } = bodies[i];
+          const appear = planetsIn(i);
+          if (appear <= 0) return;
+          const text = `${pl.s.short || pl.s.name}  ${bySector[i].length}`;
+          const w = ctx.measureText(text).width;
+          const spots: [number, number][] = [
+            [P.x - w / 2, P.y - ry - 5], [P.x - w / 2, P.y + ry + 13],
+            [P.x + rx + 3, P.y + 4], [P.x - rx - 3 - w, P.y + 4],
+            [P.x + rx * 0.3, P.y - ry - 5], [P.x - rx * 0.3 - w, P.y - ry - 5],
+            [P.x + rx * 0.3, P.y + ry + 13], [P.x - rx * 0.3 - w, P.y + ry + 13],
+          ];
+          const cost = spots.map(([x0, y0], side) => {
+            const x = Math.max(4, Math.min(W - 4 - w, x0));
+            const b: Box = [x - 3, y0 - 11, x + w + 3, y0 + 4];
+            let c = side * 3 + (tall && b[1] < topPad - 12 ? 4000 : 0);
+            for (const o of taken) c += hit(b, o) * 12;
+            bodies.forEach((o) => { c += hit(b, [o.P.x - o.rx, o.P.y - o.ry, o.P.x + o.rx, o.P.y + o.ry]); });
+            return c - (nameSide.current[pl.s.id] === side ? 60 : 0);
+          });
+          const side = cost.indexOf(Math.min(...cost));
+          nameSide.current[pl.s.id] = side;
+          const x = Math.max(4, Math.min(W - 4 - w, spots[side][0])), y = spots[side][1];
+          taken.push([x - 3, y - 11, x + w + 3, y + 4]);
+          ctx.globalAlpha = appear * (1 - 2 * k);
+          ctx.fillStyle = pal.ink;
+          halo(text, x, y);
+        });
+        // The largest companies are named where there is room, on either side of their dot; otherwise not at all.
+        ctx.font = `400 11px ${pal.label}`;
+        ctx.fillStyle = pal.ink2;
+        ctx.globalAlpha = 1 - 2 * k;
+        names.forEach((m) => {
+          const w = ctx.measureText(m.text).width;
+          for (const right of [m.right, !m.right]) {
+            const x = right ? m.x + m.gap : m.x - m.gap - w;
+            const b: Box = [x - 3, m.y - 10, x + w + 3, m.y + 4];
+            if (x < 4 || x + w > W - 4 || taken.some((o) => hit(b, o) > 0)) continue;
+            taken.push(b);
+            halo(m.text, x, m.y);
+            break;
+          }
+        });
+        ctx.globalAlpha = 1;
+      }
+      // ---- The centre's own label, over everything that passes behind it ----
+      {
+        const q = toScreen(cx, cy);
+        ctx.globalAlpha = ease(clamp01(t / 0.6)) * (1 - 0.6 * k);
+        if (!focus && !narrow) {
+          const mission = pal.theme !== "paper";
+          ctx.font = mission ? `400 ${compact ? 12 : thesis ? 14 : 13}px ${pal.title}` : `400 ${compact ? 14 : thesis ? 19 : 16}px ${pal.title}`;
+          if (mission && "letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0.32em";
+          ctx.fillStyle = pal.ink;
+          ctx.textAlign = "center";
+          const ty = q.y + (thesis ? (mission ? 62 : 48) : mission ? 44 : 34);
+          const name = thesis ? "The thesis" : thesisName;
+          halo(pal.titleCase(name), q.x, ty);
+          const tw = ctx.measureText(pal.titleCase(name)).width - (mission ? 4 : 0);
+          if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
+          if (thesis) {
+            // Underlined like a link, with the instruction beneath: the centre is the way in to the argument.
+            const on = hoverRef.current === "\u2609";
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = on ? 1.6 : 1;
+            ctx.beginPath();
+            ctx.moveTo(q.x - tw / 2, ty + 5);
+            ctx.lineTo(q.x + tw / 2, ty + 5);
+            ctx.stroke();
+            ctx.lineWidth = 1;
+            ctx.font = `500 12px ${pal.label}`;
+            ctx.fillStyle = pal.ink2;
+            halo("Click here", q.x, ty + 23);
+            hits.push({ kind: "sun", x: q.x, y: ty + 6, r: Math.max(34, tw / 2 + 8) });
+          }
+        } else if (!focus && narrow && thesis) {
+          ctx.font = `500 12px ${pal.label}`;
+          ctx.fillStyle = pal.ink;
+          ctx.textAlign = "center";
+          halo("The thesis", q.x, q.y + 31);
+          const tw = ctx.measureText("The thesis").width;
+          ctx.strokeStyle = pal.ink;
+          ctx.beginPath();
+          ctx.moveTo(q.x - tw / 2, q.y + 34.5);
+          ctx.lineTo(q.x + tw / 2, q.y + 34.5);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
       hitsRef.current = hits;
     }
 
