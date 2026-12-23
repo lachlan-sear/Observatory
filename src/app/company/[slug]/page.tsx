@@ -118,7 +118,7 @@ export default async function CompanyPage({ params }: Props) {
               <h3>Sources</h3>
               <ul className="cp-sources">
                 {c.website && <li><a href={c.website} target="_blank" rel="noreferrer">{domain(c.website)}</a> <span>company site</span></li>}
-                {(c.sources || []).map((u) => <li key={u}><a href={u} target="_blank" rel="noreferrer">{domain(u)}</a></li>)}
+                {(c.sources || []).filter((u) => !c.website || domain(u) !== domain(c.website)).map((u) => <li key={u}><a href={u} target="_blank" rel="noreferrer">{domain(u)}</a></li>)}
               </ul>
             </section>
 
@@ -133,7 +133,7 @@ export default async function CompanyPage({ params }: Props) {
               {memo && (
                 <div className="mini">
                   <p className="mini-k">Mini-memo, {longDate(memo.date)}</p>
-                  <p className="mini-by">A reading of the public record above, written by the agent and not yet by a person. It states nothing the record does not.</p>
+                  <p className="mini-by">Written by the agent from the public record above, and not yet by a person. The facts are the record&apos;s; the questions and what has to be true are its reading.</p>
                   <h4>The permission</h4>
                   <p>{memo.permission}</p>
                   <h4>Why it is on the map</h4>
